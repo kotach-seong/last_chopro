@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ROOM_BY_ID } from '../data/rooms';
-import { describeStatus, getRoomStatus } from '../timetable/roomStatus';
+import { describeStatus, getRoomStatus, statusTone } from '../timetable/roomStatus';
+import { reservationBlocksByRoom, useReservations } from '../reservations';
 import { formatNow, useNow } from '../useNow';
 import { MAX_FAVORITES, useFavorites } from './index';
 import { FavoriteStar } from './FavoriteStar';
@@ -16,11 +17,12 @@ export function FavoritesPanel({ onOpenRoom, onClose }: FavoritesPanelProps) {
   const now = useNow();
   const favorites = useFavorites();
   const [error, setError] = useState<string | null>(null);
+  const blocks = reservationBlocksByRoom(useReservations(), now);
 
   const rows = favorites.flatMap((roomId) => {
     const entry = ROOM_BY_ID.get(roomId);
     // 시간표가 바뀌어 없어진 강의실은 건너뜀
-    return entry ? [{ roomId, label: `${entry.building.name} ${entry.room.room}호`, status: getRoomStatus(entry.room, now) }] : [];
+    return entry ? [{ roomId, label: `${entry.building.name} ${entry.room.room}호`, status: getRoomStatus(entry.room, now, blocks.get(roomId)) }] : [];
   });
   const emptyCount = rows.filter((r) => r.status.empty).length;
 
@@ -59,7 +61,7 @@ export function FavoritesPanel({ onOpenRoom, onClose }: FavoritesPanelProps) {
       ) : (
         <ul className="room-list">
           {rows.map((row) => (
-            <li key={row.roomId} className={row.status.empty ? 'empty' : 'busy'}>
+            <li key={row.roomId} className={statusTone(row.status)}>
               <div className="room-line">
                 <button type="button" className="room-row" onClick={() => onOpenRoom(row.roomId)}>
                   <span className="room-name">{row.label}</span>

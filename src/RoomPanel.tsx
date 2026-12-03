@@ -7,26 +7,30 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Building } from './search/searchBuildings';
 import type { TimetableRoom } from './timetable/types';
-import { describeStatus, getRoomStatus, slotTime, toDaySlot } from './timetable/roomStatus';
+import { describeStatus, getRoomStatus, slotTime, statusTone, toDaySlot } from './timetable/roomStatus';
 import { formatNow, useNow } from './useNow';
 import { useAuth } from './auth';
 import { useFavorites } from './favorites';
 import { FavoriteStar } from './favorites/FavoriteStar';
+import { reservationBlocksByRoom, useReservations } from './reservations';
 
 interface RoomPanelProps {
   building: Building;
   rooms: readonly TimetableRoom[];
   /** 처음부터 펼쳐 둘 강의실 (내 강의실에서 눌러 들어온 경우) */
   focusRoomId?: string;
+  /** 강의실 "사용 등록" 버튼 */
+  onReserve: (roomId: string) => void;
   onClose: () => void;
 }
 
 const DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
 
-export function RoomPanel({ building, rooms, focusRoomId, onClose }: RoomPanelProps) {
+export function RoomPanel({ building, rooms, focusRoomId, onReserve, onClose }: RoomPanelProps) {
   const now = useNow();
   const auth = useAuth();
   const favorites = useFavorites();
+  const reservations = useReservations();
   const [openRoom, setOpenRoom] = useState<string | null>(focusRoomId ?? null);
   const [error, setError] = useState<string | null>(null);
   const focusRef = useRef<HTMLLIElement>(null);
@@ -47,11 +51,12 @@ export function RoomPanel({ building, rooms, focusRoomId, onClose }: RoomPanelPr
   // 같은 지도 건물에 시간표 건물이 여러 개 묶여 있으면(예: 자연과학대학 1·2호관) 건물 이름도 같이 표시
   const showBuildingName = new Set(rooms.map((r) => r.building)).size > 1;
 
+  const blocks = reservationBlocksByRoom(reservations, now);
   const rows = rooms
     .map((room) => ({
       room,
       label: showBuildingName ? `${room.building} ${room.room}` : `${room.room}호`,
-      status: getRoomStatus(room, now),
+      status: getRoomStatus(room, now, blocks.get(room.id)),
     }))
     .sort((a, b) => a.label.localeCompare(b.label, 'ko', { numeric: true }));
 
@@ -86,7 +91,7 @@ export function RoomPanel({ building, rooms, focusRoomId, onClose }: RoomPanelPr
           {rows.map((row) => {
             const open = openRoom === row.room.id;
             return (
-              <li key={row.room.id} ref={open ? focusRef : undefined} className={row.status.empty ? 'empty' : 'busy'}>
+              <li key={row.room.id} ref={open ? focusRef : undefined} className={statusTone(row.status)}>
                 <div className="room-line">
                   <button type="button" className="room-row" aria-expanded={open} onClick={() => setOpenRoom(open ? null : row.room.id)}>
                     <span className="room-name">{row.label}</span>
@@ -104,17 +109,26 @@ export function RoomPanel({ building, rooms, focusRoomId, onClose }: RoomPanelPr
                     ) : (
                       <ul>
                         {row.status.today.map((c, i) => (
-                          <li key={i} className={c.start <= currentSlot && currentSlot < c.end ? 'now' : undefined}>
+                          <li
+                            key={i}
+                            className={[c.source === 'reservation' ? 'reservation' : '', c.start <= currentSlot && currentSlot < c.end ? 'now' : ''].join(' ').trim() || undefined}
+                          >
                             <span className="time">
                               {slotTime(c.start)}~{slotTime(c.end)}
                             </span>
                             <span>
+                              {c.source === 'reservation' && <em className="reservation-tag">{c.tag}</em>}
                               {c.name}
-                              {c.professor && <small> · {c.professor}</small>}
+                              {c.professor && <small> · {c.source === 'reservation' ? `${c.professor} (학생 등록)` : c.professor}</small>}
                             </span>
                           </li>
                         ))}
                       </ul>
+                    )}
+                    {signedIn && (
+                      <button type="button" className="reserve-button" onClick={() => onReserve(row.room.id)}>
+                        + 사용 등록 (동아리·특강 등)
+                      </button>
                     )}
                   </div>
                 )}
@@ -123,8 +137,8 @@ export function RoomPanel({ building, rooms, focusRoomId, onClose }: RoomPanelPr
           })}
         </ul>
       )}
-      {!signedIn && <p className="room-panel-hint">로그인하면 ☆를 눌러 강의실을 즐겨찾기할 수 있습니다.</p>}
-      <p className="room-panel-note">수강편람 기준이라 휴강·보강·시험·행사는 반영되지 않습니다.</p>
+      {!signedIn && <p className="room-panel-hint">로그인하면 ☆ 즐겨찾기와 사용 등록(동아리·특강 등)을 할 수 있습니다.</p>}
+      <p className="room-panel-note">수업은 수강편람 기준(휴강·보강·시험 미반영), 주황색은 학생이 직접 등록한 사용입니다.</p>
     </aside>
   );
 }
