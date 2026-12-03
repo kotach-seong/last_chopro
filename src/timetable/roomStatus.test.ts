@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus, getRoomStatus, toDaySlot } from './roomStatus';
+import { countEmptyRooms, describeStatus, getRoomStatus, toDaySlot } from './roomStatus';
 import type { TimetableRoom } from './types';
 
 // 2026-12-03은 목요일(요일 3)
@@ -63,5 +63,14 @@ describe('getRoomStatus', () => {
     expect(status.empty).toBe(false);
     expect(describeStatus(status)).toBe("사용 중 · 특강·세미나 '취업 특강' ~20:00");
     expect(getRoomStatus(room, at('08:00'), extra).today.map((c) => c.name)).toEqual(['자료구조', '운영체제', '취업 특강']);
+  });
+});
+
+describe('countEmptyRooms', () => {
+  it('지금 수업이 없는 강의실 수와 전체 수를 센다', () => {
+    const free: TimetableRoom = { ...room, id: '빈방', classes: [] };
+    expect(countEmptyRooms([room, free], at('10:15'))).toEqual({ empty: 1, total: 2 });
+    expect(countEmptyRooms([room, free], at('11:00'))).toEqual({ empty: 2, total: 2 });
+    expect(countEmptyRooms([], at('11:00'))).toEqual({ empty: 0, total: 0 });
   });
 });

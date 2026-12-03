@@ -63,3 +63,14 @@ export function statusTone(status: RoomStatus): 'empty' | 'busy' | 'reserved' {
   if (!status.current) return 'empty';
   return status.current.source === 'reservation' ? 'reserved' : 'busy';
 }
+
+/** 지금 수업이 없는 강의실 수 (첫 화면 숫자) */
+export function countEmptyRooms(rooms: Iterable<TimetableRoom>, date: Date): { empty: number; total: number } {
+  let empty = 0;
+  let total = 0;
+  for (const room of rooms) {
+    total += 1;
+    if (getRoomStatus(room, date).empty) empty += 1;
+  }
+  return { empty, total };
+}

@@ -5,6 +5,8 @@ import { RoomPanel } from './RoomPanel';
 import { AuthArea } from './auth/AuthArea';
 import { useAuth } from './auth';
 import { FavoritesPanel } from './favorites/FavoritesPanel';
+import { Landing } from './Landing';
+import { toggleTheme, useTheme } from './theme';
 import { FinderPanel, initialFinderConditions, type FinderConditions } from './finder/FinderPanel';
 import { MyReservationsPanel } from './reservations/MyReservationsPanel';
 import { ReservationDialog } from './reservations/ReservationDialog';
@@ -19,15 +21,21 @@ type Panel = { type: 'building'; building: Building; focusRoomId?: string; back?
 /** 사용 등록 창 (새 등록이면 reservation 없음) */
 type DialogState = { roomId: string; reservation?: Reservation } | null;
 
-const LOGIN_ONLY: readonly string[] = ['favorites', 'reservations'];
 const BACK_LABELS: Record<ListPanel, string> = { finder: '찾기 결과', favorites: '내 강의실', reservations: '내 사용 등록' };
 
+/** 로그인해야 지도 화면에 들어감. 로그아웃하면 첫 화면으로 (지도 화면 상태도 함께 사라짐) */
 export function App() {
   const auth = useAuth();
+  if (auth.status === 'loading') return <div className="app-loading" aria-busy="true" />;
+  if (auth.status === 'signedOut') return <Landing />;
+  return <MainApp />;
+}
+
+function MainApp() {
   const [panel, setPanel] = useState<Panel>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [finder, setFinder] = useState<FinderConditions>(() => initialFinderConditions(new Date()));
-  const signedIn = auth.status === 'signedIn';
+  const theme = useTheme();
 
   const selectBuilding = (building: Building) => setPanel({ type: 'building', building });
   const openRoom = (back: ListPanel) => (roomId: string) => {
@@ -35,16 +43,16 @@ export function App() {
     if (entry) setPanel({ type: 'building', building: entry.building, focusRoomId: roomId, back });
   };
 
-  // 로그아웃하면 로그인 전용 패널과 등록 창은 닫힘
-  const hidden = !signedIn && panel !== null && (LOGIN_ONLY.includes(panel.type) || (panel.type === 'building' && LOGIN_ONLY.includes(panel.back ?? '')));
-  const visiblePanel = hidden ? null : panel;
-  const visibleDialog = signedIn ? dialog : null;
+  const visiblePanel = panel;
+  const visibleDialog = dialog;
   const selected = visiblePanel?.type === 'building' ? visiblePanel.building : null;
 
   return (
     <div className="app">
       <header className="header">
-        <h1>전북대 빈 강의실</h1>
+        <h1>
+          JBNU <span className="brand-accent">빈강</span>
+        </h1>
         <span className="subtitle">전주캠퍼스 · 비공식 학생 프로젝트</span>
         <button
           type="button"
@@ -57,6 +65,7 @@ export function App() {
           menuItems={[
             { label: '★ 내 강의실', onSelect: () => setPanel({ type: 'favorites' }) },
             { label: '📅 내 사용 등록', onSelect: () => setPanel({ type: 'reservations' }) },
+            { label: theme === 'dark' ? '☀️ 낮 모드로 보기' : '🌙 야간 모드로 보기', onSelect: toggleTheme },
           ]}
         />
       </header>

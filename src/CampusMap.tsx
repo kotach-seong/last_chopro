@@ -124,10 +124,10 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
         map.on('load', () => {
           const m = map!;
           m.addSource('campus', { type: 'geojson', data: CAMPUS_POLYGON });
-          m.addLayer({ id: 'campus-fill', type: 'fill', source: 'campus', paint: { 'fill-color': '#1f4e9c', 'fill-opacity': 0.04 } });
-          m.addLayer({ id: 'campus-outline', type: 'line', source: 'campus', paint: { 'line-color': '#1f4e9c', 'line-width': 2 } });
+          m.addLayer({ id: 'campus-fill', type: 'fill', source: 'campus', paint: { 'fill-color': '#111111', 'fill-opacity': 0.04 } });
+          m.addLayer({ id: 'campus-outline', type: 'line', source: 'campus', paint: { 'line-color': '#111111', 'line-width': 2 } });
 
-          // 건물 클릭 영역. 강의실이 있는 건물은 파랗게 칠해 누를 수 있다는 걸 보여 줌
+          // 건물 클릭 영역. 강의실이 있는 건물은 진하게 칠해 누를 수 있다는 걸 보여 줌
           m.addSource('buildings', {
             type: 'geojson',
             data: {
@@ -139,7 +139,7 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
             id: 'buildings-fill',
             type: 'fill',
             source: 'buildings',
-            paint: { 'fill-color': '#1f4e9c', 'fill-opacity': ['case', ['get', 'hasRooms'], 0.35, 0.03] },
+            paint: { 'fill-color': '#111111', 'fill-opacity': ['case', ['get', 'hasRooms'], 0.28, 0.03] },
           });
           m.on('click', 'buildings-fill', (event) => {
             const id = event.features?.[0]?.properties?.id;
@@ -150,8 +150,8 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
           m.on('mouseleave', 'buildings-fill', () => (m.getCanvas().style.cursor = ''));
 
           m.addSource('selected-building', { type: 'geojson', data: EMPTY });
-          m.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-building', paint: { 'fill-color': '#f08c00', 'fill-opacity': 0.45 } });
-          m.addLayer({ id: 'selected-outline', type: 'line', source: 'selected-building', paint: { 'line-color': '#d9480f', 'line-width': 2.5 } });
+          m.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-building', paint: { 'fill-color': '#000000', 'fill-opacity': 0.7 } });
+          m.addLayer({ id: 'selected-outline', type: 'line', source: 'selected-building', paint: { 'line-color': '#000000', 'line-width': 2.5 } });
           setReady(true);
         });
       })
