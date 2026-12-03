@@ -78,14 +78,22 @@ function boundsOf(building: Building): maplibregl.LngLatBounds {
 }
 
 interface CampusMapProps {
-  /** 검색 등으로 고른 건물. 지도가 그쪽으로 이동하고 강조 표시합니다. */
+  /** 지도에 그릴(클릭할 수 있는) 건물들 */
+  buildings: readonly Building[];
+  /** 시간표 강의실이 있는 건물 id. 지도에서 조금 진하게 칠함 */
+  buildingsWithRooms: ReadonlySet<string>;
+  /** 검색이나 클릭으로 고른 건물. 지도가 그쪽으로 이동하고 강조 표시합니다. */
   selected: Building | null;
+  onSelect: (building: Building) => void;
 }
 
-export function CampusMap({ selected }: CampusMapProps) {
+export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }: CampusMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
+  // 지도는 한 번만 만들기 때문에, 클릭 처리에서 항상 최신 값을 쓰도록 ref에 담아 둠
+  const latest = useRef({ buildings, onSelect });
+  latest.current = { buildings, onSelect };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -119,6 +127,28 @@ export function CampusMap({ selected }: CampusMapProps) {
           m.addLayer({ id: 'campus-fill', type: 'fill', source: 'campus', paint: { 'fill-color': '#1f4e9c', 'fill-opacity': 0.04 } });
           m.addLayer({ id: 'campus-outline', type: 'line', source: 'campus', paint: { 'line-color': '#1f4e9c', 'line-width': 2 } });
 
+          // 건물 클릭 영역. 강의실이 있는 건물은 파랗게 칠해 누를 수 있다는 걸 보여 줌
+          m.addSource('buildings', {
+            type: 'geojson',
+            data: {
+              type: 'FeatureCollection',
+              features: latest.current.buildings.map((b) => ({ ...toFeature(b), properties: { id: b.id, name: b.name, hasRooms: buildingsWithRooms.has(b.id) } })),
+            },
+          });
+          m.addLayer({
+            id: 'buildings-fill',
+            type: 'fill',
+            source: 'buildings',
+            paint: { 'fill-color': '#1f4e9c', 'fill-opacity': ['case', ['get', 'hasRooms'], 0.35, 0.03] },
+          });
+          m.on('click', 'buildings-fill', (event) => {
+            const id = event.features?.[0]?.properties?.id;
+            const building = latest.current.buildings.find((b) => b.id === id);
+            if (building) latest.current.onSelect(building);
+          });
+          m.on('mouseenter', 'buildings-fill', () => (m.getCanvas().style.cursor = 'pointer'));
+          m.on('mouseleave', 'buildings-fill', () => (m.getCanvas().style.cursor = ''));
+
           m.addSource('selected-building', { type: 'geojson', data: EMPTY });
           m.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-building', paint: { 'fill-color': '#f08c00', 'fill-opacity': 0.45 } });
           m.addLayer({ id: 'selected-outline', type: 'line', source: 'selected-building', paint: { 'line-color': '#d9480f', 'line-width': 2.5 } });
@@ -143,7 +173,10 @@ export function CampusMap({ selected }: CampusMapProps) {
     source?.setData(selected ? toFeature(selected) : EMPTY);
     if (!selected) return;
 
-    map.fitBounds(boundsOf(selected), { padding: 100, maxZoom: 17.5, duration: 800 });
+    // 오른쪽에 강의실 패널(약 330px)이 뜨므로 그만큼 비워 두고 건물을 보여 줌
+    const width = map.getContainer().clientWidth;
+    const right = Math.min(350, width * 0.45);
+    map.fitBounds(boundsOf(selected), { padding: { top: 80, bottom: 60, left: 60, right }, maxZoom: 17.5, duration: 800 });
     const popup = new maplibregl.Popup({ closeButton: false, offset: 8, className: 'building-popup' })
       .setLngLat(selected.center)
       .setText(selected.name)
