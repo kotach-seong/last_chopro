@@ -5,4 +5,36 @@
 - 개발 계획: [docs/PLAN.md](docs/PLAN.md)
 - 과제 요건과 진행 상황: [AGENTS.md](AGENTS.md)
 
-설치·실행 방법은 1단계(프로젝트 초기 설정) 이후에 추가합니다.
+## 실행
+
+Node.js 24 이상이 필요합니다.
+
+```bash
+npm install
+npm run dev      # 개발 서버 (http://localhost:5173)
+npm test         # 자동화 테스트
+npm run build    # 배포용 빌드 → dist/
+```
+
+## 시간표 데이터 만들기
+
+강의실 시간표는 전북대 공식 수강편람 시간표 PDF에서 변환합니다. PDF와 검수 보고서는 저장소에 올리지 않습니다.
+
+1. [수강편람 공지](https://www.jbnu.ac.kr/web/Board/215187/detailView.do)에서 학기별 「수업시간표(전공)」「수업시간표(교양)」 PDF를 받습니다.
+2. `data-raw/<학기>/major.pdf`, `data-raw/<학기>/liberal.pdf` 로 저장합니다. (예: `data-raw/2026-2/`)
+3. `npm run timetable -- 2026-2` 를 실행합니다.
+   - 결과: `src/data/timetable.json` (강의실별 수업 시간)
+   - 검수 보고서: `data-raw/<학기>/report.json` (강의실 없는 수업, 시간 미정 수업, 강의실이 여러 개인 수업 등)
+
+교시 규칙: 한 교시 1시간, A = 앞 30분, B = 뒤 30분. `nA = (8+n):00`, `nB = (8+n):30` (1-A = 09:00).
+
+### 알려진 한계
+
+- 학기 중 시간표 변경·휴강·보강·시험·행사는 반영되지 않습니다.
+- 강의실이 여러 개인 수업은 어느 시간이 어느 강의실인지 PDF에 없어서, 모든 시간에 모든 강의실을 사용 중으로 봅니다.
+- 시간표의 건물 이름과 지도(OpenStreetMap) 건물 이름은 `src/timetable/buildingLinks.ts`에서 연결합니다. 지도에 없는 일부 건물은 연결되지 않습니다.
+
+## 데이터 출처
+
+- 시간표: 전북대학교 수강편람 수업시간표 PDF
+- 지도·캠퍼스 경계·건물: © OpenStreetMap contributors (ODbL), 지도 타일 OpenFreeMap / OpenMapTiles
