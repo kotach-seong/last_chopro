@@ -138,6 +138,7 @@
 | Firebase 프로젝트 | **보류** | 사용자가 처음엔 로컬에서 실행·테스트하길 원함. 에뮬레이터도 쓰지 않기로 함(2026-12-03). 배포(JCloud) 전에 실제 프로젝트를 만들어 연결 |
 | 로그인 | **이메일·비밀번호, 가입 제한 없음**. 지금은 로컬 모드(`LocalAuthService`, localStorage) | 채점자 테스트 계정 전달이 쉬움. 오류 코드는 Firebase와 같은 이름(`auth/...`)이라 나중에 `FirebaseAuthService`로 바꿔 끼우면 됨 (`src/auth/index.ts` 한 줄) |
 | 로그인 필수 기능 | 즐겨찾기·체크인·제보 등은 로그인 기능 완성 후 진행 | 사용자 지시 |
+| 체크인 → **비정기 사용 등록** | 동아리방 사용·특강처럼 정기 수업이 아닌 사용을 등록 (2026-12-03 사용자 결정) | 규칙: 2주 앞까지·지난 시간 불가 / 30분 단위·최대 4시간 / 정규 수업과 겹치면 거절 / 다른 등록과 겹치면 거절(먼저 등록한 사람 우선) / 1인 예정 5건까지. 취소는 삭제하지 않고 '취소됨'으로 보관(soft delete) |
 | JCloud 인스턴스 | 미정 | |
 | GitHub 저장소 | https://github.com/kotach-seong/last_chopro | 단계마다 브랜치 → PR → main 병합. gh CLI가 없어 PR은 사용자가 웹에서 만듦 |
 
@@ -162,6 +163,10 @@
 | 2 | Template Method | 전공·교양 PDF 파싱 | `tools/timetable/layouts.ts` `TimetableLayout.parsePage` / `MajorLayout`, `LiberalLayout` (hook: `readProfessorAndRoom`) | 두 PDF의 읽는 순서는 같고 칸 위치만 다름. 교양 PDF는 교수·강의실 칸 경계가 애매해 hook을 바꿔 씀 |
 | 3 | Observer | 로그인 상태 전파 | `src/auth/LocalAuthService.ts` `subscribe`/`setState`, `src/auth/index.ts` `useAuth`(useSyncExternalStore), 구독자: `AuthArea` | 로그인·로그아웃이 일어나면 헤더 등 여러 화면이 함께 바뀌어야 함. 화면이 서비스에 직접 묻지 않고 알림을 받음 |
 | 4 | Repository | 즐겨찾기 저장 | `src/favorites/FavoriteRepository.ts` `FavoriteRepository`(인터페이스) / `LocalFavoriteRepository`, 사용처: `FavoriteService` | 저장 위치(지금 localStorage, 나중에 Firestore)가 바뀌어도 규칙(`FavoriteService`)과 화면은 그대로 두려고. 테스트는 메모리 저장소로 돌림 |
+| 5 | State | 사용 등록 상태별 허용 동작 | `src/reservations/states.ts` `ReservationState` / `UpcomingState`, `ActiveState`, `ClosedState`(종료·취소됨), `stateOf`. 사용처: `ReservationService.update/cancel/endEarly`, `MyReservationsPanel`(버튼 표시), `ReservationDialog`(진행 중이면 칸 잠금) | 예정·진행 중·종료·취소됨마다 수정·취소·일찍 끝내기 허용 여부와 결과가 다름. if 문을 서비스·화면에 흩지 않고 상태 객체가 책임. 상태는 저장하지 않고 시각으로 계산(자동 종료) |
+| 6 | Chain of Responsibility | 사용 등록 검사 | `src/reservations/rules.ts` `ReservationRule`(`then`/`check`/`inspect`) ← `BasicFieldsRule` → `TimeRangeRule` → `BookingWindowRule` → `ClassConflictRule` → `ReservationConflictRule` → `UserLimitRule`, 조립: `buildReservationRules` | 검사 6가지를 한 함수에 몰지 않고 규칙마다 클래스로. 처음 걸린 규칙의 이유 하나만 안내. 규칙 추가·순서 변경 시 다른 규칙을 안 고침 |
+
+(Repository #4는 사용 등록에도 같은 방식으로 씀: `src/reservations/ReservationRepository.ts`, 삭제 메서드 없이 update로 soft delete)
 
 참고(패턴으로 세지 않음): 즐겨찾기 변경 알림도 Observer(#3)와 같은 방식(`FavoriteRepository.subscribe` → `useFavorites`). "지금 비었는지" 계산은 `RoomPanel`에서 `src/timetable/roomStatus.ts`로 분리 — 적용 전 모습은 커밋 fe539da의 `RoomPanel.tsx`
 
@@ -185,12 +190,20 @@
 | 2026-12-03 | 정상 흐름 | 107호 ★ 상태 | 다시 누름 | ☆로 돌아가고 저장소에서 빠짐 | 통과 |
 | 2026-12-03 | 정상 흐름 | 로그인 상태 | 닉네임 누름 → 메뉴의 내 강의실 / 바깥 클릭 / Esc / 로그아웃 | 메뉴 열림, 각 동작 후 닫힘, 로그아웃 시 내 강의실 패널도 닫힘 | 통과 |
 | 2026-12-03 | 다른 사용자 접근 | 계정 A에 114호 즐겨찾기, 계정 B 새로 가입 | B로 같은 건물·내 강의실 확인 | A의 즐겨찾기 안 보임, 빈 목록 안내 | 통과 (로컬 모드라 코드 규칙으로만 막음. 저장 단계 거절은 Firebase Rules에서 다시 검증 필요) |
+| 2026-12-03 | 자동화 테스트 | `npm test` | 사용 등록 검사 규칙 13개·상태 6개·서비스 9개·빈 강의실 계산 1개 추가 | 모두 통과 | 통과: 88개 |
+| 2026-12-03 | 입력·처리 오류 | 계정 A, 204호 사용 등록 창 | 제목 없이 등록 | "제목을 2~30자로" 안내, 저장 안 됨 | 통과 |
+| 2026-12-03 | 정상 흐름 | 계정 A, 204호(오늘 남은 수업 없음) | 오늘 15:30~17:30 동아리 활동 등록 | 창 닫힘, 204호가 주황 "사용 중 · 동아리 활동 '…' ~17:30", 시간표에 학생 등록 표시 | 통과 |
+| 2026-12-03 | 서비스 규칙 | 114호 오늘 16:00~17:00 IT융합 수업 | 15:30~16:30 등록 | "정규 수업이 있습니다 (IT융합 16:00~17:00)", 저장 안 됨, 창에서 겹친 수업 빨갛게 | 통과. 날짜를 12/4로 바꾸니 등록됨 |
+| 2026-12-03 | 서비스 규칙 | 진행 중인 204호 등록 수정 창 | 날짜·시작 칸 확인, 제목 변경·끝 17:00으로 앞당김 | 날짜·시작 잠김, 끝은 원래 17:30까지만 고를 수 있음, 저장됨 | 통과 |
+| 2026-12-03 | 서비스 규칙 | 내 사용 등록 | 예정(12/4) 취소 → 확인 / 진행 중 일찍 끝내기 | 취소됨으로 지난 기록에 남고 저장소에도 남음(cancelledAt) / 끝이 16:00으로 당겨짐 | 통과 |
+| 2026-12-03 | 다른 사용자 접근 | 계정 B 로그인 | 204호 확인, A와 겹치는 15:30~ 등록, 16:00~ 등록 | A의 등록이 사용 중으로 보임, 겹침 거절("다른 사람이 먼저 등록"), 이어지는 시간은 등록됨 | 통과 |
+| 2026-12-03 | 데이터 유지 | 계정 B | 새로고침 후 내 사용 등록 | B의 등록 1건만 보이고 A의 것은 안 보임 | 통과 |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3은 만들었으나 main 병합 확인 필요. 로그인(로컬 모드) 커밋(브랜치 `feature/login`, push 전). **즐겨찾기 작업 중** (브랜치 `feature/favorites`, 커밋 전) — 단계 목록은 `docs/PLAN.md`
+- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3 main 병합됨. `feature/login`·`feature/favorites` push함(PR은 사용자가 만들 차례, login 먼저 병합). `feature/favorites`에 헤더 메뉴 커밋(ac0235c)은 push 전. **비정기 사용 등록 작업 중** (브랜치 `feature/reservations`, favorites 위에서 분기, 커밋 전) — 단계 목록은 `docs/PLAN.md`
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -202,7 +215,9 @@
 - 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
 - 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
 - 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
-- 다음 할 일: 즐겨찾기 커밋 여부 확인 → 다음 로그인 기능(체크인·제보 등) 상의
+- 비정기 사용 등록: `src/reservations/` — 규칙(`rules.ts`, Chain), 상태(`states.ts`, State), 저장(`ReservationRepository.ts`), 서비스(`ReservationService.ts`, 화면은 이것만 부름), 화면(`ReservationDialog.tsx`, `MyReservationsPanel.tsx`). 빈 강의실 계산은 `getRoomStatus(room, now, extra)`에 그날 등록을 넣어 주황 "사용 중"으로 표시
+- 패턴 현황: 6종 (Adapter, Template Method, Observer, Repository, State, Chain of Responsibility). 8종 이상 필요
+- 다음 할 일: 사용 등록 커밋 → GitHub Actions(빌드·테스트) → 패턴 2종 이상 추가(Facade 등) → Firebase 연결·Rules → JCloud 배포
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -243,3 +258,4 @@
 | 2026-12-03 | Claude Code | 지도 건물 클릭 → 강의실 목록·지금 상태 패널, 강의실 클릭 → 오늘 시간표 (첫 버전) |
 | 2026-12-03 | Claude Code | 로그인(로컬 모드): 이메일·비밀번호 가입·로그인·로그아웃, 입력 검사·오류 안내, Observer로 상태 전파, 테스트 18개, 브라우저 검증 기록 |
 | 2026-12-03 | Claude Code | 즐겨찾기: 빈 강의실 계산을 `roomStatus.ts`로 분리, Repository 패턴으로 저장 분리, 강의실 줄 오른쪽 ☆/★, "내 강의실" 패널, 테스트 17개 추가(총 59), 계정별 분리 브라우저 검증 |
+| 2026-12-03 | Claude Code | 헤더 닉네임 메뉴(내 강의실·로그아웃). 체크인 대신 "비정기 사용 등록"(동아리·특강)으로 사용자와 규칙 확정 후 구현: Chain of Responsibility(검사 6개), State(예정·진행 중·종료·취소됨), soft delete 취소, 등록·내 사용 등록 화면, 테스트 29개 추가(총 88), 계정 A·B 브라우저 검증 |

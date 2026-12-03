@@ -55,4 +55,13 @@ describe('getRoomStatus', () => {
   it('오늘 수업만 시작 순으로 모은다 (다른 요일 수업 제외)', () => {
     expect(getRoomStatus(room, at('08:00')).today.map((c) => c.name)).toEqual(['자료구조', '운영체제']);
   });
+
+  it('비정기 사용 등록도 사용 중으로 계산하고 수업과 구분해서 안내한다', () => {
+    const extra = [{ name: '취업 특강', professor: '', start: 22, end: 24, source: 'reservation' as const, tag: '특강·세미나' }]; // 19:00~20:00
+    expect(describeStatus(getRoomStatus(room, at('18:00'), extra))).toBe('비어 있음 · 19:00까지');
+    const status = getRoomStatus(room, at('19:30'), extra);
+    expect(status.empty).toBe(false);
+    expect(describeStatus(status)).toBe("사용 중 · 특강·세미나 '취업 특강' ~20:00");
+    expect(getRoomStatus(room, at('08:00'), extra).today.map((c) => c.name)).toEqual(['자료구조', '운영체제', '취업 특강']);
+  });
 });
