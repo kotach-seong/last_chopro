@@ -135,9 +135,11 @@
 | 개인 / 2인 팀 | 미정 | |
 | 메인 화면 지도 | **MapLibre GL + OpenFreeMap "liberty" 스타일** (무료, API 키 없음) | Leaflet+OSM은 캠퍼스 밖 글자 제거 불가, CARTO 타일은 이제 API 키 필요. 캠퍼스 경계는 OSM way 35424732(ODbL, 출처 표기 필요) → `src/data/campusBoundary.json`. 글자(symbol) 레이어마다 `within` 필터로 캠퍼스 안 글자만 표시 |
 | 메인 화면 구성 | 지도 위에서 2가지 모드: ① 지금 비어 있는 강의실 표시 ② 강의실·건물 클릭 → 비었는지 확인 | 사용자 아이디어 |
-| Firebase 프로젝트 | **보류** | 사용자가 처음엔 로컬에서 실행·테스트하길 원함. Firebase 없이 도는 로컬 모드를 두고 나중에 연결 |
+| Firebase 프로젝트 | **보류** | 사용자가 처음엔 로컬에서 실행·테스트하길 원함. 에뮬레이터도 쓰지 않기로 함(2026-12-03). 배포(JCloud) 전에 실제 프로젝트를 만들어 연결 |
+| 로그인 | **이메일·비밀번호, 가입 제한 없음**. 지금은 로컬 모드(`LocalAuthService`, localStorage) | 채점자 테스트 계정 전달이 쉬움. 오류 코드는 Firebase와 같은 이름(`auth/...`)이라 나중에 `FirebaseAuthService`로 바꿔 끼우면 됨 (`src/auth/index.ts` 한 줄) |
+| 로그인 필수 기능 | 즐겨찾기·체크인·제보 등은 로그인 기능 완성 후 진행 | 사용자 지시 |
 | JCloud 인스턴스 | 미정 | |
-| GitHub 저장소 | **보류** | 커밋은 사용자가 "나중에" 하기로 함 |
+| GitHub 저장소 | https://github.com/kotach-seong/last_chopro | 단계마다 브랜치 → PR → main 병합. gh CLI가 없어 PR은 사용자가 웹에서 만듦 |
 
 ## 8. 작업 규칙 (에이전트용)
 
@@ -158,18 +160,26 @@
 |---|---|---|---|---|
 | 1 | Adapter | 시간표 PDF 읽기 | `tools/timetable/pdfText.ts` `readPdfPages`, `groupGlyphs` | pdfjs의 글자 조각(TextItem)을 줄·단어 구조로 바꿔, 나머지 변환 코드가 pdfjs를 모르게 함 |
 | 2 | Template Method | 전공·교양 PDF 파싱 | `tools/timetable/layouts.ts` `TimetableLayout.parsePage` / `MajorLayout`, `LiberalLayout` (hook: `readProfessorAndRoom`) | 두 PDF의 읽는 순서는 같고 칸 위치만 다름. 교양 PDF는 교수·강의실 칸 경계가 애매해 hook을 바꿔 씀 |
+| 3 | Observer | 로그인 상태 전파 | `src/auth/LocalAuthService.ts` `subscribe`/`setState`, `src/auth/index.ts` `useAuth`(useSyncExternalStore), 구독자: `AuthArea` | 로그인·로그아웃이 일어나면 헤더 등 여러 화면이 함께 바뀌어야 함. 화면이 서비스에 직접 묻지 않고 알림을 받음 |
 
 ## 10. 검증 기록
 
 | 날짜 | 검증 상황 | 준비 상태 | 수행 동작 | 예상 결과 | 실제 결과 |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-03 | 입력·처리 오류 | 로컬 모드, 로그아웃 상태 | 로그인 창에서 빈 칸으로 제출 | 칸마다 이유 안내, 저장 안 됨 | 통과: "이메일을 입력해 주세요." 등 표시 |
+| 2026-12-03 | 입력·처리 오류 | 회원가입 창 | 비밀번호 3자, 확인 불일치, 닉네임 1자로 제출 | 세 칸 모두 거절 | 통과: 6자 이상·서로 다름·2~12자 안내 |
+| 2026-12-03 | 정상 흐름 | 회원가입 창 | 올바른 값으로 가입 | 창 닫히고 헤더에 닉네임·로그아웃 표시, 비밀번호 평문 저장 안 됨 | 통과 |
+| 2026-12-03 | 데이터 유지 | 로그인 상태 | 새로고침 | 로그인 유지 | 통과 |
+| 2026-12-03 | 입력·처리 오류 | 로그아웃 후 로그인 창 | 틀린 비밀번호로 로그인 | "이메일 또는 비밀번호가 맞지 않습니다", 로그인 안 됨 | 통과: 창 유지, 헤더는 "로그인" 그대로 |
+| 2026-12-03 | 정상 흐름 | 로그인 창 | 맞는 비밀번호로 로그인 | 로그인됨 | 통과 |
+| 2026-12-03 | 서비스 규칙 | 같은 이메일 가입된 상태 | 대문자로 바꾼 같은 이메일로 가입 | "이미 가입된 이메일" 거절, 계정 수 그대로 | 통과: 계정 1개 유지 |
+| 2026-12-03 | 자동화 테스트 | `npm test` | 입력 검사·로컬 로그인 테스트 실행 | 모두 통과 | 통과: 42개 (로그인 관련 18개) |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: 0단계 완료, 지도 시제품(`feature/map-prototype`) 완료. **시간표 데이터 변환 작업 중** (브랜치 `feature/timetable-data`, PLAN 2단계에 해당) — 단계 목록은 `docs/PLAN.md`
+- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3은 만들었으나 main 병합 확인 필요. **로그인(로컬 모드) 작업 중** (브랜치 `feature/login`) — 단계 목록은 `docs/PLAN.md`
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -177,7 +187,9 @@
 - 시간표 건물 ↔ 지도 건물 연결: `src/timetable/buildingLinks.ts` 별칭 표. 51/63 건물, 수업 기준 94.8% 연결. 미연결: 미술관, 약학대학1호관, 의과대학4호관, 의과대학본관, 치과대학본관, JBNU인터내셔널센터 등 (OSM에 없음 → 좌표를 직접 넣을지 사용자 확인 필요)
 - 메인 기능 첫 버전: 지도에서 건물 클릭(또는 검색) → 오른쪽 패널에 강의실 목록과 지금 상태(비어 있음 ~까지 / 수업 중 과목 ~까지), 강의실 클릭 → 오늘 시간표. `src/RoomPanel.tsx`는 PLAN 3단계라 일부러 계산과 화면을 한 컴포넌트에 둠(보고서 "적용 전" 예시)
 - 사용자 요청: 복잡한 모드 구성(토글·시간 선택·필터)은 일단 보류, 강의실 클릭 확인부터
-- 다음 할 일: 사용자 확인 후 결정 건물 데이터는 OSM에서 받아 `src/data/campusBuildings.json`(이름 108개, 같은 이름은 합침)에 저장. 수강편람 건물명과 연결은 아직 안 함
+- 건물 데이터: OSM에서 받아 `src/data/campusBuildings.json`(way·relation, 이름 113개, 같은 이름은 합침)
+- 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임·로그아웃(`src/auth/AuthArea.tsx`). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
+- 다음 할 일: 로그인 필수 기능(즐겨찾기·체크인·제보) 설계를 사용자와 상의
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -216,3 +228,4 @@
 | 2026-12-03 | Claude Code | 최대 축소를 캠퍼스 전체 화면으로 제한. 오른쪽 위 건물 검색(줄임말 지원, 선택 시 이동·강조) 추가, 검색 규칙 테스트 6개 |
 | 2026-12-03 | Claude Code | 시간표 PDF → JSON 변환기(Adapter, Template Method), 교시 규칙·강의실 해석·건물 연결 테스트 추가(총 24개), OSM 건물에 relation 포함해 다시 받음 |
 | 2026-12-03 | Claude Code | 지도 건물 클릭 → 강의실 목록·지금 상태 패널, 강의실 클릭 → 오늘 시간표 (첫 버전) |
+| 2026-12-03 | Claude Code | 로그인(로컬 모드): 이메일·비밀번호 가입·로그인·로그아웃, 입력 검사·오류 안내, Observer로 상태 전파, 테스트 18개, 브라우저 검증 기록 |
