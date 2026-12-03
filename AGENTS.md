@@ -156,7 +156,8 @@
 
 | # | 패턴 | 적용 기능 | 파일·함수 위치 | 선택 이유 |
 |---|---|---|---|---|
-| | | | | |
+| 1 | Adapter | 시간표 PDF 읽기 | `tools/timetable/pdfText.ts` `readPdfPages`, `groupGlyphs` | pdfjs의 글자 조각(TextItem)을 줄·단어 구조로 바꿔, 나머지 변환 코드가 pdfjs를 모르게 함 |
+| 2 | Template Method | 전공·교양 PDF 파싱 | `tools/timetable/layouts.ts` `TimetableLayout.parsePage` / `MajorLayout`, `LiberalLayout` (hook: `readProfessorAndRoom`) | 두 PDF의 읽는 순서는 같고 칸 위치만 다름. 교양 PDF는 교수·강의실 칸 경계가 애매해 hook을 바꿔 씀 |
 
 ## 10. 검증 기록
 
@@ -168,11 +169,13 @@
 
 ## 11. 현재 상태
 
-- 단계: **0단계 완료. 1단계 전에 지도 시제품 작업 중** (브랜치 `feature/map-prototype`) — 단계 목록은 `docs/PLAN.md`
+- 단계: 0단계 완료, 지도 시제품(`feature/map-prototype`) 완료. **시간표 데이터 변환 작업 중** (브랜치 `feature/timetable-data`, PLAN 2단계에 해당) — 단계 목록은 `docs/PLAN.md`
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
-- 다음 할 일: 사용자가 요청하는 지도 수정 반영 → 이후 두 가지 모드 설계. 건물 데이터는 OSM에서 받아 `src/data/campusBuildings.json`(이름 108개, 같은 이름은 합침)에 저장. 수강편람 건물명과 연결은 아직 안 함
+- 시간표 변환: `npm run timetable -- 2026-2` (README 참고). PDF는 `data-raw/`(git 제외)에 둠. 전공·교양 수업 3,936개 → 전주캠퍼스 강의실 606개(건물 63곳). 교직·군사학 PDF는 아직 안 받음
+- 시간표 건물 ↔ 지도 건물 연결: `src/timetable/buildingLinks.ts` 별칭 표. 51/63 건물, 수업 기준 94.8% 연결. 미연결: 미술관, 약학대학1호관, 의과대학4호관, 의과대학본관, 치과대학본관, JBNU인터내셔널센터 등 (OSM에 없음 → 좌표를 직접 넣을지 사용자 확인 필요)
+- 다음 할 일: 두 가지 모드(지금 빈 강의실 / 건물 클릭) 구현. 건물 데이터는 OSM에서 받아 `src/data/campusBuildings.json`(이름 108개, 같은 이름은 합침)에 저장. 수강편람 건물명과 연결은 아직 안 함
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -209,3 +212,4 @@
 | 2026-12-03 | Claude Code | 새 주제(전북대 빈 강의실) 결정, 수강편람 시간표 PDF 분석, 교시 규칙 확인(1-A=09:00), 단계별 개발 계획(docs/PLAN.md) 작성, 저장소 연결 |
 | 2026-12-03 | Claude Code | 메인 화면 지도 시제품: MapLibre+OpenFreeMap, 캠퍼스 경계선 표시, 캠퍼스 밖 글자 제거, 안쪽 글자 한국어 표시 |
 | 2026-12-03 | Claude Code | 최대 축소를 캠퍼스 전체 화면으로 제한. 오른쪽 위 건물 검색(줄임말 지원, 선택 시 이동·강조) 추가, 검색 규칙 테스트 6개 |
+| 2026-12-03 | Claude Code | 시간표 PDF → JSON 변환기(Adapter, Template Method), 교시 규칙·강의실 해석·건물 연결 테스트 추가(총 24개), OSM 건물에 relation 포함해 다시 받음 |
