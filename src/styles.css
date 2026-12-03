@@ -1,0 +1,29 @@
+:root {
+  --bg: #ffffff;
+  --text: #1c2230;
+  --muted: #687085;
+  --border: #dde1e8;
+  --primary: #1f4e9c;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+.subtitle { color: var(--muted); font-size: 13px; }
+
+.map-area { flex: 1; position: relative; min-height: 0; }
+.campus-map { position: absolute; inset: 0; }
