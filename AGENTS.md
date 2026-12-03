@@ -183,6 +183,7 @@
 | 2026-12-03 | 데이터 유지 | 즐겨찾기 2곳 | 새로고침 후 ★ 내 강의실 | 2곳·지금 상태 표시 | 통과: "2곳 중 1곳 비어 있음" |
 | 2026-12-03 | 정상 흐름 | ★ 내 강의실 | 114호 누름 | 그 건물 패널로 이동, 114호 시간표 펼침 | 처음엔 실패: 화면이 사라짐(`scrollIntoView`가 Promise를 돌려줘 useEffect 오류). 수정 후 통과 |
 | 2026-12-03 | 정상 흐름 | 107호 ★ 상태 | 다시 누름 | ☆로 돌아가고 저장소에서 빠짐 | 통과 |
+| 2026-12-03 | 정상 흐름 | 로그인 상태 | 닉네임 누름 → 메뉴의 내 강의실 / 바깥 클릭 / Esc / 로그아웃 | 메뉴 열림, 각 동작 후 닫힘, 로그아웃 시 내 강의실 패널도 닫힘 | 통과 |
 | 2026-12-03 | 다른 사용자 접근 | 계정 A에 114호 즐겨찾기, 계정 B 새로 가입 | B로 같은 건물·내 강의실 확인 | A의 즐겨찾기 안 보임, 빈 목록 안내 | 통과 (로컬 모드라 코드 규칙으로만 막음. 저장 단계 거절은 Firebase Rules에서 다시 검증 필요) |
 
 ---
@@ -198,8 +199,8 @@
 - 메인 기능 첫 버전: 지도에서 건물 클릭(또는 검색) → 오른쪽 패널에 강의실 목록과 지금 상태(비어 있음 ~까지 / 수업 중 과목 ~까지), 강의실 클릭 → 오늘 시간표. `src/RoomPanel.tsx`는 PLAN 3단계라 일부러 계산과 화면을 한 컴포넌트에 둠(보고서 "적용 전" 예시)
 - 사용자 요청: 복잡한 모드 구성(토글·시간 선택·필터)은 일단 보류, 강의실 클릭 확인부터
 - 건물 데이터: OSM에서 받아 `src/data/campusBuildings.json`(way·relation, 이름 113개, 같은 이름은 합침)
-- 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임·로그아웃(`src/auth/AuthArea.tsx`). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
-- 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 헤더 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
+- 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
+- 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
 - 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
 - 다음 할 일: 즐겨찾기 커밋 여부 확인 → 다음 로그인 기능(체크인·제보 등) 상의
 
