@@ -161,6 +161,9 @@
 | 1 | Adapter | 시간표 PDF 읽기 | `tools/timetable/pdfText.ts` `readPdfPages`, `groupGlyphs` | pdfjs의 글자 조각(TextItem)을 줄·단어 구조로 바꿔, 나머지 변환 코드가 pdfjs를 모르게 함 |
 | 2 | Template Method | 전공·교양 PDF 파싱 | `tools/timetable/layouts.ts` `TimetableLayout.parsePage` / `MajorLayout`, `LiberalLayout` (hook: `readProfessorAndRoom`) | 두 PDF의 읽는 순서는 같고 칸 위치만 다름. 교양 PDF는 교수·강의실 칸 경계가 애매해 hook을 바꿔 씀 |
 | 3 | Observer | 로그인 상태 전파 | `src/auth/LocalAuthService.ts` `subscribe`/`setState`, `src/auth/index.ts` `useAuth`(useSyncExternalStore), 구독자: `AuthArea` | 로그인·로그아웃이 일어나면 헤더 등 여러 화면이 함께 바뀌어야 함. 화면이 서비스에 직접 묻지 않고 알림을 받음 |
+| 4 | Repository | 즐겨찾기 저장 | `src/favorites/FavoriteRepository.ts` `FavoriteRepository`(인터페이스) / `LocalFavoriteRepository`, 사용처: `FavoriteService` | 저장 위치(지금 localStorage, 나중에 Firestore)가 바뀌어도 규칙(`FavoriteService`)과 화면은 그대로 두려고. 테스트는 메모리 저장소로 돌림 |
+
+참고(패턴으로 세지 않음): 즐겨찾기 변경 알림도 Observer(#3)와 같은 방식(`FavoriteRepository.subscribe` → `useFavorites`). "지금 비었는지" 계산은 `RoomPanel`에서 `src/timetable/roomStatus.ts`로 분리 — 적용 전 모습은 커밋 fe539da의 `RoomPanel.tsx`
 
 ## 10. 검증 기록
 
@@ -174,12 +177,19 @@
 | 2026-12-03 | 정상 흐름 | 로그인 창 | 맞는 비밀번호로 로그인 | 로그인됨 | 통과 |
 | 2026-12-03 | 서비스 규칙 | 같은 이메일 가입된 상태 | 대문자로 바꾼 같은 이메일로 가입 | "이미 가입된 이메일" 거절, 계정 수 그대로 | 통과: 계정 1개 유지 |
 | 2026-12-03 | 자동화 테스트 | `npm test` | 입력 검사·로컬 로그인 테스트 실행 | 모두 통과 | 통과: 42개 (로그인 관련 18개) |
+| 2026-12-03 | 자동화 테스트 | `npm test` | 빈 강의실 계산(8개)·즐겨찾기 규칙(9개) 추가 후 실행 | 모두 통과 | 통과: 59개 |
+| 2026-12-03 | 비로그인 접근 | 로그아웃 상태, 건물 패널 | 강의실 목록 확인 | ☆ 없음, "로그인하면 ☆를…" 안내 | 통과 |
+| 2026-12-03 | 정상 흐름 | 계정 A 로그인, 공과대학 7호관 | 107호·114호 ☆ 누름 | 노란 ★로 바뀌고 저장됨 | 통과 |
+| 2026-12-03 | 데이터 유지 | 즐겨찾기 2곳 | 새로고침 후 ★ 내 강의실 | 2곳·지금 상태 표시 | 통과: "2곳 중 1곳 비어 있음" |
+| 2026-12-03 | 정상 흐름 | ★ 내 강의실 | 114호 누름 | 그 건물 패널로 이동, 114호 시간표 펼침 | 처음엔 실패: 화면이 사라짐(`scrollIntoView`가 Promise를 돌려줘 useEffect 오류). 수정 후 통과 |
+| 2026-12-03 | 정상 흐름 | 107호 ★ 상태 | 다시 누름 | ☆로 돌아가고 저장소에서 빠짐 | 통과 |
+| 2026-12-03 | 다른 사용자 접근 | 계정 A에 114호 즐겨찾기, 계정 B 새로 가입 | B로 같은 건물·내 강의실 확인 | A의 즐겨찾기 안 보임, 빈 목록 안내 | 통과 (로컬 모드라 코드 규칙으로만 막음. 저장 단계 거절은 Firebase Rules에서 다시 검증 필요) |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3은 만들었으나 main 병합 확인 필요. **로그인(로컬 모드) 작업 중** (브랜치 `feature/login`) — 단계 목록은 `docs/PLAN.md`
+- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3은 만들었으나 main 병합 확인 필요. 로그인(로컬 모드) 커밋(브랜치 `feature/login`, push 전). **즐겨찾기 작업 중** (브랜치 `feature/favorites`, 커밋 전) — 단계 목록은 `docs/PLAN.md`
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -189,7 +199,9 @@
 - 사용자 요청: 복잡한 모드 구성(토글·시간 선택·필터)은 일단 보류, 강의실 클릭 확인부터
 - 건물 데이터: OSM에서 받아 `src/data/campusBuildings.json`(way·relation, 이름 113개, 같은 이름은 합침)
 - 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임·로그아웃(`src/auth/AuthArea.tsx`). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
-- 다음 할 일: 로그인 필수 기능(즐겨찾기·체크인·제보) 설계를 사용자와 상의
+- 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 헤더 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
+- 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
+- 다음 할 일: 즐겨찾기 커밋 여부 확인 → 다음 로그인 기능(체크인·제보 등) 상의
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -229,3 +241,4 @@
 | 2026-12-03 | Claude Code | 시간표 PDF → JSON 변환기(Adapter, Template Method), 교시 규칙·강의실 해석·건물 연결 테스트 추가(총 24개), OSM 건물에 relation 포함해 다시 받음 |
 | 2026-12-03 | Claude Code | 지도 건물 클릭 → 강의실 목록·지금 상태 패널, 강의실 클릭 → 오늘 시간표 (첫 버전) |
 | 2026-12-03 | Claude Code | 로그인(로컬 모드): 이메일·비밀번호 가입·로그인·로그아웃, 입력 검사·오류 안내, Observer로 상태 전파, 테스트 18개, 브라우저 검증 기록 |
+| 2026-12-03 | Claude Code | 즐겨찾기: 빈 강의실 계산을 `roomStatus.ts`로 분리, Repository 패턴으로 저장 분리, 강의실 줄 오른쪽 ☆/★, "내 강의실" 패널, 테스트 17개 추가(총 59), 계정별 분리 브라우저 검증 |
