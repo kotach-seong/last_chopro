@@ -138,6 +138,8 @@
 | Firebase 프로젝트 | **보류** | 사용자가 처음엔 로컬에서 실행·테스트하길 원함. 에뮬레이터도 쓰지 않기로 함(2026-12-03). 배포(JCloud) 전에 실제 프로젝트를 만들어 연결 |
 | 로그인 | **이메일·비밀번호, 가입 제한 없음**. 지금은 로컬 모드(`LocalAuthService`, localStorage) | 채점자 테스트 계정 전달이 쉬움. 오류 코드는 Firebase와 같은 이름(`auth/...`)이라 나중에 `FirebaseAuthService`로 바꿔 끼우면 됨 (`src/auth/index.ts` 한 줄) |
 | 로그인 필수 기능 | 즐겨찾기·체크인·제보 등은 로그인 기능 완성 후 진행 | 사용자 지시 |
+| 서비스 이름·첫 화면 | **JBNU 빈강** (2026-12-03 사용자 결정). 들어오면 제목 글자가 위에서 하나씩 내려오는 모션 + 아래 로그인 버튼 | 학교 로고·공식 표장은 쓰지 않고 "비공식 학생 프로젝트" 표시 |
+| 비로그인 사용자 | **로그인해야 입장** (첫 화면에서 로그인·회원가입만 가능) (2026-12-03 사용자 결정) | 그전에는 지도·찾기는 누구나였음. 이제 로그인 여부에 따라 화면 전체가 달라짐 |
 | 작업 순서 | **기능을 먼저 다 만들고**, GitHub Actions 등은 마지막에 (2026-12-03 사용자 지시) | Firebase·JCloud는 계정 설정이 필요하니 12/9 전후 시작 권장이라고 안내함 |
 | 체크인 → **비정기 사용 등록** | 동아리방 사용·특강처럼 정기 수업이 아닌 사용을 등록 (2026-12-03 사용자 결정) | 규칙: 2주 앞까지·지난 시간 불가 / 30분 단위·최대 4시간 / 정규 수업과 겹치면 거절 / 다른 등록과 겹치면 거절(먼저 등록한 사람 우선) / 1인 예정 5건까지. 취소는 삭제하지 않고 '취소됨'으로 보관(soft delete) |
 | JCloud 인스턴스 | 미정 | |
@@ -210,12 +212,16 @@
 | 2026-12-03 | 정상 흐름 | 위치를 공대3호관 근처로 임시 대체 | 가까운 순 | 공대3호관 강의실이 거리(10m)와 함께 맨 위 | 통과 |
 | 2026-12-03 | 정상 흐름 | 찾기 결과 | 결과 눌러 건물 패널 → 3층 접기 → ← 찾기 결과 | 층별 묶음·그 강의실 펼침, 접으면 3층 강의실 숨김, 돌아오면 조건(2시간·가까운 순) 유지 | 통과 |
 | 2026-12-03 | 정상 흐름 | 자연과학대학 (시간표 건물 4개) | 건물 패널 | 건물 → 층 → 강의실 3단계, 합계 36개 중 15개 = 단계별 합과 같음 | 통과 |
+| 2026-12-03 | 자동화 테스트 | `npm test` | 지금 빈 강의실 수 세기(`countEmptyRooms`) 테스트 추가 | 모두 통과 | 통과: 111개 |
+| 2026-12-03 | 비로그인 접근 | 로그아웃 상태 | 주소로 접속 | 지도·찾기 없이 첫 화면만, 제목 글자가 위에서 차례로 내려온 뒤 설명·빈 강의실 수·버튼 표시 | 통과: 글자가 내려오는 중간 화면과 최종 화면("300 / 557곳") 확인 |
+| 2026-12-03 | 정상 흐름 | 첫 화면 | 회원가입 → 새 테스트 계정 가입 | 바로 지도 화면으로 들어가고 헤더에 "JBNU 빈강"·닉네임 표시 | 통과 |
+| 2026-12-03 | 정상 흐름 | 지도 화면 | 닉네임 메뉴 → 로그아웃 | 첫 화면으로 돌아감 | 통과 |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3 main 병합됨. PR #4(login) 병합됨. `feature/favorites`(헤더 메뉴 포함)·`feature/reservations` push함 — PR은 사용자가 favorites → reservations 순으로 만들 차례. **빈 강의실 찾기·층별 보기 작업 중** (브랜치 `feature/finder`, reservations 위에서 분기, 커밋 전) — 단계 목록은 `docs/PLAN.md`
+- 단계: 지도(`feature/map-prototype`), 시간표 데이터(`feature/timetable-data`), 강의실 클릭 패널(`feature/room-panel`) 완료·push. PR 1~3 main 병합됨. PR #4(login) 병합됨. `feature/favorites`(헤더 메뉴 포함)·`feature/reservations` push함 — PR은 사용자가 favorites → reservations 순으로 만들 차례. `feature/finder`(찾기·층별) push함 — PR은 reservations 다음. **첫 화면(JBNU 빈강)·로그인 필수 작업 중** (브랜치 `feature/landing`, finder 위에서 분기, 커밋 전) — 단계 목록은 `docs/PLAN.md`
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -228,10 +234,12 @@
 - 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
 - 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
 - 비정기 사용 등록: `src/reservations/` — 규칙(`rules.ts`, Chain), 상태(`states.ts`, State), 저장(`ReservationRepository.ts`), 서비스(`ReservationService.ts`, 화면은 이것만 부름), 화면(`ReservationDialog.tsx`, `MyReservationsPanel.tsx`). 빈 강의실 계산은 `getRoomStatus(room, now, extra)`에 그날 등록을 넣어 주황 "사용 중"으로 표시
-- 빈 강의실 찾기: 헤더 "🔍 빈 강의실 찾기"(누구나) → `src/finder/FinderPanel.tsx`. 조건은 App이 들고 있어 건물 패널에 갔다 "← 찾기 결과"로 돌아와도 유지. 빈 시간 계산은 `src/timetable/availability.ts`
+- 빈 강의실 찾기: 헤더 "🔍 빈 강의실 찾기" → `src/finder/FinderPanel.tsx`. 조건은 App이 들고 있어 건물 패널에 갔다 "← 찾기 결과"로 돌아와도 유지. 빈 시간 계산은 `src/timetable/availability.ts`
 - 층별 보기: `RoomPanel`이 `buildRoomTree`로 층(필요하면 시간표 건물)별로 묶어 접기·펼치기
 - 패턴 현황: **9종** (Adapter, Template Method, Observer, Repository, State, Chain of Responsibility, Builder, Strategy, Composite) — 8종 요건 충족
-- 다음 할 일: 찾기·층별 커밋 → 남은 기능 상의(현장 제보, 관리자 등) → 기능 다 끝나면 GitHub Actions·Firebase·JCloud (사용자 지시: 기능 먼저)
+- 첫 화면: `src/Landing.tsx`. `App`이 로그인 상태로 나눔(확인 중 → 빈 화면, 로그아웃 → 첫 화면, 로그인 → `MainApp` 지도 화면). 제목 글자마다 `span.drop`에 지연을 줘서 CSS `@keyframes drop-in`으로 하나씩 내려옴, 이어서 `.reveal`(rise-in). 빈 강의실 수는 `countEmptyRooms`, 숫자는 올라가는 효과. `prefers-reduced-motion`이면 움직임 끔. 글꼴은 Pretendard(CDN)
+- 주의: 브라우저 창(미리보기 창)이 숨겨져 있으면 CSS 애니메이션이 멈춰 첫 화면 글자가 투명한 채로 보임 — 버그 아님
+- 다음 할 일: 첫 화면 커밋 → 나머지 화면 디자인 손보기(방향 미정) → 남은 기능 상의(현장 제보, 관리자 등) → 기능 다 끝나면 GitHub Actions·Firebase·JCloud (사용자 지시: 기능 먼저)
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -274,3 +282,4 @@
 | 2026-12-03 | Claude Code | 즐겨찾기: 빈 강의실 계산을 `roomStatus.ts`로 분리, Repository 패턴으로 저장 분리, 강의실 줄 오른쪽 ☆/★, "내 강의실" 패널, 테스트 17개 추가(총 59), 계정별 분리 브라우저 검증 |
 | 2026-12-03 | Claude Code | 헤더 닉네임 메뉴(내 강의실·로그아웃). 체크인 대신 "비정기 사용 등록"(동아리·특강)으로 사용자와 규칙 확정 후 구현: Chain of Responsibility(검사 6개), State(예정·진행 중·종료·취소됨), soft delete 취소, 등록·내 사용 등록 화면, 테스트 29개 추가(총 88), 계정 A·B 브라우저 검증 |
 | 2026-12-03 | Claude Code | 빈 강의실 찾기(Builder 검색 조건, Strategy 정렬: 오래 비는 순·가까운 순·이름순, 결과→건물→돌아가기)와 층별 보기(Composite) 추가. 테스트 22개 추가(총 110), 브라우저 검증. 패턴 9종 |
+| 2026-12-03 | Claude Code | 서비스 이름 "JBNU 빈강" 결정, 로그인해야 입장하도록 바꾸고 첫 화면 추가(제목 글자가 위에서 하나씩 내려오는 모션, 지금 빈 강의실 수, 로그인·회원가입). Pretendard 글꼴. 테스트 1개 추가(총 111), 브라우저 검증 |

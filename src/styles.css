@@ -11,7 +11,7 @@ html, body, #root { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
 
 .app { display: flex; flex-direction: column; height: 100%; }
@@ -426,3 +426,109 @@ body {
 .form-field select { width: 100%; min-width: 0; }
 .finder-results .room-row { flex-direction: column; align-items: flex-start; gap: 2px; }
 .finder-results .room-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ───────── 첫 화면 (JBNU 빈강) ───────── */
+.landing {
+  --landing-bg: #0d1830;
+  --landing-mint: #5ee6a0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow: hidden;
+  color: #e9eef8;
+  background:
+    radial-gradient(60% 50% at 50% 38%, rgba(94, 230, 160, 0.12), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--landing-bg);
+}
+.landing-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 48px 20px 24px;
+  text-align: center;
+}
+.landing-eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.08em; color: #93a3c3; }
+.landing-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.28em;
+  margin: 0;
+  font-size: clamp(56px, 13vw, 128px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.landing-word { display: inline-flex; }
+.landing-title-en { font-weight: 300; color: #ffffff; }
+.landing-title-ko { font-weight: 800; color: var(--landing-mint); }
+.landing-tagline { margin: 4px 0 0; font-size: clamp(17px, 2.6vw, 22px); font-weight: 500; color: #c9d4ea; }
+
+.landing-stat {
+  display: grid;
+  gap: 2px;
+  min-width: 240px;
+  margin-top: 10px;
+  padding: 14px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.landing-stat-label { font-size: 12px; color: #93a3c3; }
+.landing-stat-number strong { font-size: 40px; font-weight: 800; color: var(--landing-mint); font-variant-numeric: tabular-nums; }
+.landing-stat-number small { font-size: 15px; color: #93a3c3; }
+.landing-stat-time { font-size: 11px; color: #7385a8; }
+
+.landing-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; }
+.landing-login {
+  min-width: 240px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--landing-bg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.landing-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(94, 230, 160, 0.25); }
+.landing-signup { padding: 4px 8px; border: none; background: none; font: inherit; font-size: 14px; color: #a9b7d3; cursor: pointer; }
+.landing-signup:hover { color: #ffffff; }
+.landing-footer { padding: 16px 20px 22px; font-size: 11px; color: #6c7d9f; text-align: center; }
+
+/* 글자가 위에서 떨어지듯 내려와 살짝 튀고 멈춤 */
+.drop {
+  display: inline-block;
+  opacity: 0;
+  animation: drop-in 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+@keyframes drop-in {
+  0% { opacity: 0; transform: translateY(-1.1em) rotate(-6deg); filter: blur(4px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+/* 나머지 요소는 아래에서 살짝 올라오며 나타남 */
+.reveal {
+  opacity: 0;
+  animation: rise-in 0.6s ease-out forwards;
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop, .reveal { animation: none; opacity: 1; }
+}
+
+/* 로그인 후 헤더 이름 */
+.header h1 { font-weight: 300; letter-spacing: -0.01em; }
+.brand-accent { font-weight: 800; color: #1f9d63; }
+.app-loading { height: 100%; background: #0d1830; }
+.app { animation: rise-in 0.4s ease-out; }
