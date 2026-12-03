@@ -6,6 +6,7 @@ import { AuthArea } from './auth/AuthArea';
 import { useAuth } from './auth';
 import { FavoritesPanel } from './favorites/FavoritesPanel';
 import { Landing } from './Landing';
+import { toggleTheme, useTheme } from './theme';
 import { FinderPanel, initialFinderConditions, type FinderConditions } from './finder/FinderPanel';
 import { MyReservationsPanel } from './reservations/MyReservationsPanel';
 import { ReservationDialog } from './reservations/ReservationDialog';
@@ -34,6 +35,7 @@ function MainApp() {
   const [panel, setPanel] = useState<Panel>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [finder, setFinder] = useState<FinderConditions>(() => initialFinderConditions(new Date()));
+  const theme = useTheme();
 
   const selectBuilding = (building: Building) => setPanel({ type: 'building', building });
   const openRoom = (back: ListPanel) => (roomId: string) => {
@@ -63,6 +65,7 @@ function MainApp() {
           menuItems={[
             { label: '★ 내 강의실', onSelect: () => setPanel({ type: 'favorites' }) },
             { label: '📅 내 사용 등록', onSelect: () => setPanel({ type: 'reservations' }) },
+            { label: theme === 'dark' ? '☀️ 낮 모드로 보기' : '🌙 야간 모드로 보기', onSelect: toggleTheme },
           ]}
         />
       </header>

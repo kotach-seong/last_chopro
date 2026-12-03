@@ -1,9 +1,52 @@
+/* 색은 모두 변수로. 낮 모드가 기본, 닉네임 메뉴에서 야간 모드로 바꾸면 <html data-theme="dark"> */
 :root {
   --bg: #ffffff;
-  --text: #1c2230;
-  --muted: #687085;
-  --border: #dde1e8;
-  --primary: #1f4e9c;
+  --surface: #ffffff;
+  --surface-2: #f6f6f6;
+  --hover: #efefef;
+  --line-soft: #f0f0f0;
+  --text: #111111;
+  --muted: #6b6b6b;
+  --border: #e3e3e3;
+  --primary: #111111;
+  --on-primary: #ffffff;
+  --green: #2b8a3e;
+  --red: #c92a2a;
+  --orange: #e8590c;
+  --orange-deep: #c2410c;
+  --red-bg: #fff0f0;
+  --orange-bg: #fff4e6;
+  --orange-bg-2: #fff8f1;
+  --orange-bg-3: #fff0e0;
+  --star: #f5b301;
+  --star-off: #adb5bd;
+  /* 지도: 흑백 */
+  --map-filter: grayscale(1);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1b1b1b;
+  --hover: #242424;
+  --line-soft: #1e1e1e;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --border: #2a2a2a;
+  --primary: #f2f2f2;
+  --on-primary: #0a0a0a;
+  --green: #51cf66;
+  --red: #ff6b6b;
+  --orange: #ff922b;
+  --orange-deep: #ffa94d;
+  --red-bg: #2a1515;
+  --orange-bg: #2b1d10;
+  --orange-bg-2: #20170d;
+  --orange-bg-3: #33220f;
+  --star: #fcc419;
+  --star-off: #555555;
+  /* 지도: 흑백을 뒤집어 어두운 바탕에 밝은 선 */
+  --map-filter: grayscale(1) invert(0.92) contrast(0.92);
 }
 
 * { box-sizing: border-box; }
@@ -43,7 +86,8 @@ body {
   font-size: 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   outline: none;
 }
@@ -52,7 +96,7 @@ body {
   margin: 4px 0 0;
   padding: 4px 0;
   list-style: none;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -64,7 +108,7 @@ body {
   font-size: 14px;
   cursor: pointer;
 }
-.search-results li.active { background: #eef3fb; color: var(--primary); }
+.search-results li.active { background: var(--hover); color: var(--primary); }
 .search-results li.search-empty { color: var(--muted); cursor: default; }
 
 .building-popup .maplibregl-popup-content {
@@ -84,7 +128,7 @@ body {
   width: min(320px, calc(100% - 70px));
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
@@ -100,7 +144,7 @@ body {
 }
 .room-panel-header h2 { margin: 0; font-size: 17px; }
 .room-panel-header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-.room-panel-header strong { color: #2b8a3e; }
+.room-panel-header strong { color: var(--green); }
 .close-button {
   border: none;
   background: none;
@@ -113,9 +157,10 @@ body {
 .room-panel-note { margin: 0; padding: 8px 14px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
 
 .room-list { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
-.room-list > li { border-bottom: 1px solid #f0f2f5; }
+.room-list > li { border-bottom: 1px solid var(--line-soft); }
 .room-row {
   display: flex;
+  color: var(--text);
   width: 100%;
   align-items: center;
   gap: 10px;
@@ -126,7 +171,7 @@ body {
   text-align: left;
   cursor: pointer;
 }
-.room-row:hover { background: #f6f8fb; }
+.room-row:hover { background: var(--surface-2); }
 .room-name { font-weight: 600; font-size: 14px; min-width: 56px; }
 .room-status { font-size: 12px; }
 .room-list li.empty .room-name::before,
@@ -139,17 +184,17 @@ body {
   border-radius: 50%;
   vertical-align: middle;
 }
-.room-list li.empty .room-name::before { background: #2b8a3e; }
-.room-list li.empty .room-status { color: #2b8a3e; }
-.room-list li.busy .room-name::before { background: #c92a2a; }
-.room-list li.busy .room-status { color: #c92a2a; }
+.room-list li.empty .room-name::before { background: var(--green); }
+.room-list li.empty .room-status { color: var(--green); }
+.room-list li.busy .room-name::before { background: var(--red); }
+.room-list li.busy .room-status { color: var(--red); }
 
 .room-detail { padding: 4px 14px 12px 30px; font-size: 13px; }
 .room-detail h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
 .room-detail p { margin: 0; color: var(--muted); }
 .room-detail ul { margin: 0; padding: 0; list-style: none; }
 .room-detail li { display: flex; gap: 8px; padding: 3px 0; }
-.room-detail li.now { font-weight: 600; color: #c92a2a; }
+.room-detail li.now { font-weight: 600; color: var(--red); }
 .room-detail .time { min-width: 86px; font-variant-numeric: tabular-nums; }
 .room-detail small { color: var(--muted); }
 
@@ -166,10 +211,10 @@ body {
   border-radius: 7px;
   cursor: pointer;
 }
-.primary-button { border: 1px solid var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
+.primary-button { border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); font-weight: 600; }
 .primary-button:disabled { opacity: 0.6; cursor: default; }
-.secondary-button { border: 1px solid var(--border); background: #fff; color: var(--text); }
-.secondary-button:hover { background: #f6f8fb; }
+.secondary-button { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.secondary-button:hover { background: var(--surface-2); }
 
 /* 로그인·회원가입 창 */
 .dialog-backdrop {
@@ -180,11 +225,11 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(20, 26, 38, 0.45);
+  background: rgba(0, 0, 0, 0.45);
 }
 .dialog {
   width: min(380px, 100%);
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   overflow: hidden;
@@ -213,12 +258,14 @@ body {
   font-size: 14px;
   border: 1px solid var(--border);
   border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
   outline: none;
 }
 .form-field input:focus { border-color: var(--primary); }
-.form-field input[aria-invalid='true'] { border-color: #c92a2a; }
-.field-error { color: #c92a2a; font-size: 12px; }
-.form-error { margin: 0; padding: 8px 10px; border-radius: 7px; background: #fff0f0; color: #c92a2a; font-size: 13px; }
+.form-field input[aria-invalid='true'] { border-color: var(--red); }
+.field-error { color: var(--red); font-size: 12px; }
+.form-error { margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--red-bg); color: var(--red); font-size: 13px; }
 .auth-form .primary-button { padding: 10px; margin-top: 4px; }
 .dialog-note { margin: 0; padding: 10px 18px 14px; font-size: 11px; color: var(--muted); }
 
@@ -234,14 +281,14 @@ body {
   background: none;
   font-size: 22px;
   line-height: 1;
-  color: #adb5bd;
+  color: var(--star-off);
   cursor: pointer;
 }
-.favorite-star:hover { color: #f5b301; }
-.favorite-star.active { color: #f5b301; }
+.favorite-star:hover { color: var(--star); }
+.favorite-star.active { color: var(--star); }
 .favorite-star:disabled { opacity: 0.5; cursor: default; }
-.panel-error { margin: 0; padding: 8px 14px; background: #fff0f0; color: #c92a2a; font-size: 13px; }
-.room-panel-hint { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--primary); background: #eef3fb; border-top: 1px solid var(--border); }
+.panel-error { margin: 0; padding: 8px 14px; background: var(--red-bg); color: var(--red); font-size: 13px; }
+.room-panel-hint { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--primary); background: var(--hover); border-top: 1px solid var(--border); }
 
 /* 헤더 닉네임 메뉴 */
 .auth-area { position: relative; }
@@ -258,7 +305,7 @@ body {
   color: var(--text);
   cursor: pointer;
 }
-.user-button:hover, .user-button.open { background: #f1f4f9; border-color: var(--border); }
+.user-button:hover, .user-button.open { background: var(--hover); border-color: var(--border); }
 .user-avatar {
   display: grid;
   place-items: center;
@@ -266,7 +313,7 @@ body {
   height: 30px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 700;
   font-size: 14px;
 }
@@ -280,10 +327,10 @@ body {
   z-index: 20;
   min-width: 200px;
   padding: 6px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(20, 26, 38, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 .user-menu-header {
   display: flex;
@@ -307,29 +354,29 @@ body {
   color: var(--text);
   cursor: pointer;
 }
-.user-menu button:hover { background: #f1f4f9; }
-.user-menu .user-menu-signout { color: #c92a2a; margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; }
+.user-menu button:hover { background: var(--hover); }
+.user-menu .user-menu-signout { color: var(--red); margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; }
 
 /* 비정기 사용 등록 */
-.room-list li.reserved .room-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: #e8590c; }
-.room-list li.reserved .room-status { color: #e8590c; }
-.room-detail li.reservation { color: #c2410c; }
-.room-detail li.reservation.now { color: #e8590c; }
-.reservation-tag { font-style: normal; font-size: 11px; padding: 1px 6px; margin-right: 6px; border-radius: 999px; background: #fff4e6; color: #e8590c; }
+.room-list li.reserved .room-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: var(--orange); }
+.room-list li.reserved .room-status { color: var(--orange); }
+.room-detail li.reservation { color: var(--orange-deep); }
+.room-detail li.reservation.now { color: var(--orange); }
+.reservation-tag { font-style: normal; font-size: 11px; padding: 1px 6px; margin-right: 6px; border-radius: 999px; background: var(--orange-bg); color: var(--orange); }
 .reserve-button {
   margin-top: 10px;
   width: 100%;
   padding: 8px;
-  border: 1px dashed #e8590c;
+  border: 1px dashed var(--orange);
   border-radius: 7px;
-  background: #fff8f1;
-  color: #c2410c;
+  background: var(--orange-bg-2);
+  color: var(--orange-deep);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.reserve-button:hover { background: #fff0e0; }
+.reserve-button:hover { background: var(--orange-bg-3); }
 
 .reservation-dialog { width: min(420px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
 .reservation-room { margin: 0; padding: 0 18px 4px; font-size: 14px; color: var(--primary); font-weight: 600; }
@@ -339,34 +386,35 @@ body {
   font-size: 14px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
 }
-.form-field select:disabled { background: #f1f3f5; color: var(--muted); }
+.form-field select:disabled { background: var(--hover); color: var(--muted); }
 .form-row { display: flex; gap: 10px; }
 .form-row .form-field { flex: 1; }
-.reservation-schedule { padding: 10px 12px; border-radius: 8px; background: #f6f8fb; font-size: 12px; }
+.reservation-schedule { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 12px; }
 .reservation-schedule strong { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; }
 .reservation-schedule p { margin: 0; color: var(--muted); }
 .reservation-schedule ul { margin: 0; padding: 0; list-style: none; }
 .reservation-schedule li { display: flex; gap: 8px; padding: 2px 0; }
-.reservation-schedule li.overlap { color: #c92a2a; font-weight: 600; }
+.reservation-schedule li.overlap { color: var(--red); font-weight: 600; }
 .reservation-schedule .time { min-width: 86px; font-variant-numeric: tabular-nums; }
 
 .reservation-scroll { overflow-y: auto; flex: 1; min-height: 0; }
 .reservation-section { margin: 0; padding: 10px 14px 4px; font-size: 12px; color: var(--muted); }
 .reservation-list { margin: 0; padding: 0 10px 6px; list-style: none; }
 .reservation-item { padding: 10px 12px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
-.reservation-item.ended, .reservation-item.cancelled { background: #f8f9fa; color: var(--muted); }
+.reservation-item.ended, .reservation-item.cancelled { background: var(--surface-2); color: var(--muted); }
 .reservation-item.cancelled strong { text-decoration: line-through; }
 .reservation-item-head { display: flex; align-items: center; gap: 8px; }
 .reservation-item-meta { margin-top: 2px; color: var(--muted); font-size: 12px; }
-.reservation-badge { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #e9ecef; color: var(--muted); }
-.reservation-badge.upcoming { background: #e7f0ff; color: var(--primary); }
-.reservation-badge.active { background: #fff4e6; color: #e8590c; }
+.reservation-badge { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--hover); color: var(--muted); }
+.reservation-badge.upcoming { background: var(--hover); color: var(--primary); }
+.reservation-badge.active { background: var(--orange-bg); color: var(--orange); }
 .link-button { margin-top: 4px; padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: var(--primary); cursor: pointer; text-decoration: underline; }
 .reservation-actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
 .reservation-actions .secondary-button, .reservation-actions .danger-button { padding: 5px 10px; font-size: 12px; }
-.danger-button { padding: 7px 14px; font: inherit; border: 1px solid #c92a2a; border-radius: 7px; background: #c92a2a; color: #fff; cursor: pointer; }
+.danger-button { padding: 7px 14px; font: inherit; border: 1px solid #c92a2a; border-radius: 7px; background: #c92a2a; color: #ffffff; cursor: pointer; }
 
 /* 층별 묶음 */
 .room-group > .group-header {
@@ -376,22 +424,22 @@ body {
   width: 100%;
   padding: 7px 14px;
   border: none;
-  border-bottom: 1px solid #eef0f4;
-  background: #f6f8fb;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-2);
   font: inherit;
   font-size: 12px;
   color: var(--muted);
   text-align: left;
   cursor: pointer;
 }
-.room-group > .group-header:hover { background: #eef2f8; }
+.room-group > .group-header:hover { background: var(--hover); }
 .group-caret { width: 12px; font-size: 11px; }
 .group-label { font-weight: 700; color: var(--text); }
 .group-count { margin-left: auto; }
-.group-count strong { color: #2b8a3e; }
+.group-count strong { color: var(--green); }
 .room-sublist { margin: 0; padding: 0; list-style: none; }
-.room-sublist > li { border-bottom: 1px solid #f0f2f5; }
-.room-sublist .room-group > .group-header { padding-left: 24px; background: #fafbfc; }
+.room-sublist > li { border-bottom: 1px solid var(--line-soft); }
+.room-sublist .room-group > .group-header { padding-left: 24px; background: var(--surface-2); }
 .back-button { margin: 0 0 4px; padding: 0; border: none; background: none; font: inherit; font-size: 12px; color: var(--primary); cursor: pointer; }
 .back-button:hover { text-decoration: underline; }
 
@@ -401,25 +449,25 @@ body {
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 14px;
   color: var(--text);
   cursor: pointer;
 }
-.finder-button:hover { background: #f1f4f9; }
-.finder-button.active { border-color: var(--primary); background: #eef3fb; color: var(--primary); font-weight: 600; }
+.finder-button:hover { background: var(--hover); }
+.finder-button.active { border-color: var(--primary); background: var(--hover); color: var(--primary); font-weight: 600; }
 .finder-button + .auth-area { margin-left: 4px; }
 .finder-panel { width: min(360px, calc(100% - 70px)); }
 .finder-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .finder-form .form-field select { padding: 6px 8px; font-size: 13px; }
 .sort-buttons { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
-.sort-buttons button { flex: 1; padding: 6px 0; border: none; border-right: 1px solid var(--border); background: #fff; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+.sort-buttons button { flex: 1; padding: 6px 0; border: none; border-right: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
 .sort-buttons button:last-child { border-right: none; }
-.sort-buttons button[aria-pressed='true'] { background: var(--primary); color: #fff; font-weight: 600; }
+.sort-buttons button[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); font-weight: 600; }
 .sort-buttons button:disabled { cursor: progress; }
 .finder-count { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
-.finder-count strong { color: #2b8a3e; font-size: 14px; }
+.finder-count strong { color: var(--green); font-size: 14px; }
 .finder-distance { font-style: normal; color: var(--muted); }
 .finder-more { padding: 10px; text-align: center; }
 .form-row .form-field { min-width: 0; }
@@ -427,23 +475,61 @@ body {
 .finder-results .room-row { flex-direction: column; align-items: flex-start; gap: 2px; }
 .finder-results .room-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-/* ───────── 첫 화면 (JBNU 빈강) ───────── */
+/* 낮·야간 모드에 맞춘 지도와 지도 컨트롤 */
+.campus-map .maplibregl-canvas { filter: var(--map-filter); transition: filter 0.3s; }
+.header, .map-area { transition: background-color 0.3s, color 0.3s; }
+.header { background: var(--bg); }
+:root[data-theme='dark'] .maplibregl-ctrl-group { background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
+:root[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: var(--border); }
+:root[data-theme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+:root[data-theme='dark'] .maplibregl-ctrl-attrib { background: rgba(20, 20, 20, 0.75); color: var(--muted); }
+:root[data-theme='dark'] .maplibregl-ctrl-attrib a { color: var(--text); }
+:root[data-theme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+:root[data-theme='dark'] .building-popup .maplibregl-popup-content { background: var(--surface); }
+:root[data-theme='dark'] .building-popup .maplibregl-popup-tip { border-top-color: var(--surface); border-bottom-color: var(--surface); }
+
+/* ───────── 첫 화면 (JBNU 빈강) — 검정 바탕 + 흰 글자 ───────── */
 .landing {
-  --landing-bg: #0d1830;
-  --landing-mint: #5ee6a0;
+  --landing-bg: #0a0a0a;
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100%;
   overflow: hidden;
-  color: #e9eef8;
+  color: #f2f2f2;
+  background: radial-gradient(55% 45% at 50% 40%, rgba(255, 255, 255, 0.07), transparent 70%), var(--landing-bg);
+}
+/* 배경 격자: 가운데만 보이고 가장자리로 갈수록 사라짐.
+   4칸마다 교차점에 + 표시, 몇 칸은 강의실처럼 불이 켜졌다 꺼짐 */
+.landing-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
-    radial-gradient(60% 50% at 50% 38%, rgba(94, 230, 160, 0.12), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
-    var(--landing-bg);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M80.5 73v15M73 80.5h15' stroke='%23ffffff' stroke-opacity='0.45'/%3E%3C/svg%3E")
+      calc(50% - 20px) calc(50% - 20px) / 160px 160px,
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) center / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) center / 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 25%, transparent 90%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 25%, transparent 90%);
+}
+.landing-cell {
+  position: absolute;
+  left: calc(50% - 19px + var(--x) * 40px);
+  top: calc(50% - 19px + var(--y) * 40px);
+  width: 39px;
+  height: 39px;
+  background: #ffffff;
+  opacity: 0;
+  animation: cell-blink 6s ease-in-out infinite;
+}
+@keyframes cell-blink {
+  0%, 100% { opacity: 0; }
+  20%, 45% { opacity: 0.13; }
+  65% { opacity: 0; }
 }
 .landing-inner {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -453,7 +539,7 @@ body {
   padding: 48px 20px 24px;
   text-align: center;
 }
-.landing-eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.08em; color: #93a3c3; }
+.landing-eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.08em; color: #8c8c8c; }
 .landing-title {
   display: flex;
   flex-wrap: wrap;
@@ -465,9 +551,9 @@ body {
   letter-spacing: -0.02em;
 }
 .landing-word { display: inline-flex; }
-.landing-title-en { font-weight: 300; color: #ffffff; }
-.landing-title-ko { font-weight: 800; color: var(--landing-mint); }
-.landing-tagline { margin: 4px 0 0; font-size: clamp(17px, 2.6vw, 22px); font-weight: 500; color: #c9d4ea; }
+.landing-title-en { font-weight: 200; color: #bdbdbd; }
+.landing-title-ko { font-weight: 800; color: #ffffff; }
+.landing-tagline { margin: 4px 0 0; font-size: clamp(17px, 2.6vw, 22px); font-weight: 500; color: #d4d4d4; }
 
 .landing-stat {
   display: grid;
@@ -475,14 +561,15 @@ body {
   min-width: 240px;
   margin-top: 10px;
   padding: 14px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(6px);
 }
-.landing-stat-label { font-size: 12px; color: #93a3c3; }
-.landing-stat-number strong { font-size: 40px; font-weight: 800; color: var(--landing-mint); font-variant-numeric: tabular-nums; }
-.landing-stat-number small { font-size: 15px; color: #93a3c3; }
-.landing-stat-time { font-size: 11px; color: #7385a8; }
+.landing-stat-label { font-size: 12px; color: #8c8c8c; }
+.landing-stat-number strong { font-size: 40px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+.landing-stat-number small { font-size: 15px; color: #8c8c8c; }
+.landing-stat-time { font-size: 11px; color: #6e6e6e; }
 
 .landing-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; }
 .landing-login {
@@ -491,17 +578,20 @@ body {
   border: none;
   border-radius: 12px;
   background: #ffffff;
-  color: var(--landing-bg);
+  color: #0a0a0a;
   font: inherit;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
 }
-.landing-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(94, 230, 160, 0.25); }
-.landing-signup { padding: 4px 8px; border: none; background: none; font: inherit; font-size: 14px; color: #a9b7d3; cursor: pointer; }
+.landing-login:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255, 255, 255, 0.18); }
+.landing-signup { padding: 4px 8px; border: none; background: none; font: inherit; font-size: 14px; color: #a8a8a8; cursor: pointer; }
 .landing-signup:hover { color: #ffffff; }
-.landing-footer { padding: 16px 20px 22px; font-size: 11px; color: #6c7d9f; text-align: center; }
+.landing-footer { position: relative; padding: 16px 20px 22px; font-size: 11px; color: #6a6a6a; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-cell { animation: none; opacity: 0.08; }
+}
 
 /* 글자가 위에서 떨어지듯 내려와 살짝 튀고 멈춤 */
 .drop {
@@ -529,6 +619,6 @@ body {
 
 /* 로그인 후 헤더 이름 */
 .header h1 { font-weight: 300; letter-spacing: -0.01em; }
-.brand-accent { font-weight: 800; color: #1f9d63; }
-.app-loading { height: 100%; background: #0d1830; }
+.brand-accent { font-weight: 800; color: var(--text); }
+.app-loading { height: 100%; background: #0a0a0a; }
 .app { animation: rise-in 0.4s ease-out; }

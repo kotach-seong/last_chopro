@@ -2,7 +2,7 @@
  * 첫 화면: 로그인하지 않은 사용자가 보는 화면 (로그인해야 지도 화면에 들어감)
  * 제목 글자가 위에서 하나씩 떨어지듯 내려오고, 이어서 설명·숫자·버튼이 차례로 나타남
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { AuthDialog } from './auth/AuthDialog';
 import { ROOM_BY_ID } from './data/rooms';
 import { countEmptyRooms } from './timetable/roomStatus';
@@ -14,6 +14,8 @@ const TITLE = [
 ];
 const LETTER_DELAY = 90; // ms
 const LETTER_COUNT = TITLE.reduce((n, w) => n + w.text.length, 0);
+/** 배경 격자에서 불이 켜졌다 꺼지는 칸 (가운데 칸 기준 가로·세로 몇 칸 떨어졌는지) */
+const LIT_CELLS: [number, number][] = [[-10, -4], [9, -6], [-13, 2], [11, 1], [-7, 6], [7, 5], [-4, -8], [14, -3]];
 
 /** 0에서 target까지 숫자가 올라가는 효과 (움직임 줄이기 설정이면 바로 표시) */
 function useCountUp(target: number, delayMs: number, durationMs = 900): number {
@@ -45,6 +47,11 @@ export function Landing() {
   let index = 0;
   return (
     <div className="landing">
+      <div className="landing-grid" aria-hidden="true">
+        {LIT_CELLS.map(([x, y], i) => (
+          <span key={i} className="landing-cell" style={{ '--x': x, '--y': y, animationDelay: `${1.6 + i * 0.75}s` } as CSSProperties} />
+        ))}
+      </div>
       <main className="landing-inner">
         <p className="landing-eyebrow reveal" style={{ animationDelay: '0ms' }}>
           전북대학교 전주캠퍼스 · 2026-2학기
