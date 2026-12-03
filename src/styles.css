@@ -73,3 +73,82 @@ body {
   font-weight: 600;
   color: var(--text);
 }
+
+/* 건물을 고르면 오른쪽에 뜨는 강의실 패널 */
+.room-panel {
+  position: absolute;
+  top: 60px;
+  right: 10px;
+  bottom: 30px;
+  z-index: 1;
+  width: min(320px, calc(100% - 70px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+.room-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.room-panel-header h2 { margin: 0; font-size: 17px; }
+.room-panel-header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.room-panel-header strong { color: #2b8a3e; }
+.close-button {
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+.room-panel-empty { padding: 16px 14px; margin: 0; color: var(--muted); font-size: 14px; }
+.room-panel-note { margin: 0; padding: 8px 14px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
+
+.room-list { flex: 1; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.room-list > li { border-bottom: 1px solid #f0f2f5; }
+.room-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.room-row:hover { background: #f6f8fb; }
+.room-name { font-weight: 600; font-size: 14px; min-width: 56px; }
+.room-status { font-size: 12px; }
+.room-list > li.empty .room-name::before,
+.room-list > li.busy .room-name::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.room-list > li.empty .room-name::before { background: #2b8a3e; }
+.room-list > li.empty .room-status { color: #2b8a3e; }
+.room-list > li.busy .room-name::before { background: #c92a2a; }
+.room-list > li.busy .room-status { color: #c92a2a; }
+
+.room-detail { padding: 4px 14px 12px 30px; font-size: 13px; }
+.room-detail h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.room-detail p { margin: 0; color: var(--muted); }
+.room-detail ul { margin: 0; padding: 0; list-style: none; }
+.room-detail li { display: flex; gap: 8px; padding: 3px 0; }
+.room-detail li.now { font-weight: 600; color: #c92a2a; }
+.room-detail .time { min-width: 86px; font-variant-numeric: tabular-nums; }
+.room-detail small { color: var(--muted); }
