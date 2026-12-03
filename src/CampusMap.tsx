@@ -41,6 +41,22 @@ function keepLabelsInsideCampus(style: StyleSpecification): StyleSpecification {
   };
 }
 
+const FIT_PADDING = 24;
+
+/**
+ * 캠퍼스 전체가 꼭 맞게 보이는 화면을 "가장 멀리 본 화면"으로 정합니다.
+ * 그보다 더 축소하거나, 그 범위 밖으로 끌고 나갈 수 없습니다.
+ */
+function lockToCampus(map: maplibregl.Map) {
+  map.setMaxBounds(null);
+  map.setMinZoom(null);
+  const camera = map.cameraForBounds(CAMPUS_BOUNDS, { padding: FIT_PADDING });
+  if (!camera || camera.zoom === undefined) return;
+  map.jumpTo(camera);
+  map.setMinZoom(camera.zoom);
+  map.setMaxBounds(map.getBounds());
+}
+
 export function CampusMap() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -57,18 +73,16 @@ export function CampusMap() {
           container: containerRef.current,
           style: keepLabelsInsideCampus(style),
           bounds: CAMPUS_BOUNDS,
-          fitBoundsOptions: { padding: 24 },
-          maxBounds: [
-            [CAMPUS_BOUNDS.getWest() - 0.02, CAMPUS_BOUNDS.getSouth() - 0.015],
-            [CAMPUS_BOUNDS.getEast() + 0.02, CAMPUS_BOUNDS.getNorth() + 0.015],
-          ],
-          minZoom: 14,
+          fitBoundsOptions: { padding: FIT_PADDING },
           maxZoom: 19,
           pitchWithRotate: false,
           dragRotate: false,
         });
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
         map.on('error', (event) => console.error('지도 오류:', event.error));
+        lockToCampus(map);
+        // 창 크기가 바뀌면 "캠퍼스 전체 화면"도 달라지므로 다시 계산
+        map.on('resize', () => lockToCampus(map!));
         if (import.meta.env.DEV) (window as unknown as { __map: maplibregl.Map }).__map = map;
 
         map.on('load', () => {
