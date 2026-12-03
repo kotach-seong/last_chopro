@@ -172,7 +172,7 @@
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
-- 다음 할 일: 사용자가 요청하는 지도 수정 반영 → 이후 두 가지 모드 설계. 건물 좌표(OSM building)는 아직 못 받음 (Overpass 서버가 자주 실패)
+- 다음 할 일: 사용자가 요청하는 지도 수정 반영 → 이후 두 가지 모드 설계. 건물 데이터는 OSM에서 받아 `src/data/campusBuildings.json`(이름 108개, 같은 이름은 합침)에 저장. 수강편람 건물명과 연결은 아직 안 함
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -208,3 +208,4 @@
 | 2026-12-03 | Claude Code | 주제를 포켓몬 카드 도감으로 정하고 구현(패턴 11종, 로컬 모드, 테스트 46개)했으나, 사용자가 주제를 바꾸기로 해서 코드를 휴지통으로 이동하고 이 문서만 남김 |
 | 2026-12-03 | Claude Code | 새 주제(전북대 빈 강의실) 결정, 수강편람 시간표 PDF 분석, 교시 규칙 확인(1-A=09:00), 단계별 개발 계획(docs/PLAN.md) 작성, 저장소 연결 |
 | 2026-12-03 | Claude Code | 메인 화면 지도 시제품: MapLibre+OpenFreeMap, 캠퍼스 경계선 표시, 캠퍼스 밖 글자 제거, 안쪽 글자 한국어 표시 |
+| 2026-12-03 | Claude Code | 최대 축소를 캠퍼스 전체 화면으로 제한. 오른쪽 위 건물 검색(줄임말 지원, 선택 시 이동·강조) 추가, 검색 규칙 테스트 6개 |

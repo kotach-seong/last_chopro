@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, FilterSpecification, StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -6,6 +6,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // '?url'로 가져오면 개발 서버가 워커 안에 화면용 코드를 끼워 넣어 실패하므로 '?worker&url'을 씀
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import campus from './data/campusBoundary.json';
+import type { Feature, FeatureCollection } from 'geojson';
+import type { Building } from './search/searchBuildings';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -57,8 +59,33 @@ function lockToCampus(map: maplibregl.Map) {
   map.setMaxBounds(map.getBounds());
 }
 
-export function CampusMap() {
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+/** 선택한 건물을 지도 데이터 형태로 바꿉니다. */
+function toFeature(building: Building): Feature {
+  return {
+    type: 'Feature',
+    properties: { name: building.name },
+    geometry: { type: 'MultiPolygon', coordinates: building.polygons },
+  };
+}
+
+/** 건물 테두리 전체가 들어오는 범위 */
+function boundsOf(building: Building): maplibregl.LngLatBounds {
+  const bounds = new maplibregl.LngLatBounds(building.center, building.center);
+  for (const polygon of building.polygons) for (const ring of polygon) for (const point of ring) bounds.extend(point);
+  return bounds;
+}
+
+interface CampusMapProps {
+  /** 검색 등으로 고른 건물. 지도가 그쪽으로 이동하고 강조 표시합니다. */
+  selected: Building | null;
+}
+
+export function CampusMap({ selected }: CampusMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -78,6 +105,7 @@ export function CampusMap() {
           pitchWithRotate: false,
           dragRotate: false,
         });
+        mapRef.current = map;
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
         map.on('error', (event) => console.error('지도 오류:', event.error));
         lockToCampus(map);
@@ -86,9 +114,15 @@ export function CampusMap() {
         if (import.meta.env.DEV) (window as unknown as { __map: maplibregl.Map }).__map = map;
 
         map.on('load', () => {
-          map!.addSource('campus', { type: 'geojson', data: CAMPUS_POLYGON });
-          map!.addLayer({ id: 'campus-fill', type: 'fill', source: 'campus', paint: { 'fill-color': '#1f4e9c', 'fill-opacity': 0.04 } });
-          map!.addLayer({ id: 'campus-outline', type: 'line', source: 'campus', paint: { 'line-color': '#1f4e9c', 'line-width': 2 } });
+          const m = map!;
+          m.addSource('campus', { type: 'geojson', data: CAMPUS_POLYGON });
+          m.addLayer({ id: 'campus-fill', type: 'fill', source: 'campus', paint: { 'fill-color': '#1f4e9c', 'fill-opacity': 0.04 } });
+          m.addLayer({ id: 'campus-outline', type: 'line', source: 'campus', paint: { 'line-color': '#1f4e9c', 'line-width': 2 } });
+
+          m.addSource('selected-building', { type: 'geojson', data: EMPTY });
+          m.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-building', paint: { 'fill-color': '#f08c00', 'fill-opacity': 0.45 } });
+          m.addLayer({ id: 'selected-outline', type: 'line', source: 'selected-building', paint: { 'line-color': '#d9480f', 'line-width': 2.5 } });
+          setReady(true);
         });
       })
       .catch((error) => console.error('지도 스타일을 불러오지 못했습니다.', error));
@@ -96,8 +130,28 @@ export function CampusMap() {
     return () => {
       cancelled = true;
       map?.remove();
+      mapRef.current = null;
+      setReady(false);
     };
   }, []);
+
+  // 고른 건물로 이동하고 강조
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const source = map.getSource('selected-building') as maplibregl.GeoJSONSource | undefined;
+    source?.setData(selected ? toFeature(selected) : EMPTY);
+    if (!selected) return;
+
+    map.fitBounds(boundsOf(selected), { padding: 100, maxZoom: 17.5, duration: 800 });
+    const popup = new maplibregl.Popup({ closeButton: false, offset: 8, className: 'building-popup' })
+      .setLngLat(selected.center)
+      .setText(selected.name)
+      .addTo(map);
+    return () => {
+      popup.remove();
+    };
+  }, [ready, selected]);
 
   return <div ref={containerRef} className="campus-map" aria-label="전북대학교 전주캠퍼스 지도" />;
 }

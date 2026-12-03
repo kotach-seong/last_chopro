@@ -27,3 +27,49 @@ body {
 
 .map-area { flex: 1; position: relative; min-height: 0; }
 .campus-map { position: absolute; inset: 0; }
+
+/* 지도 오른쪽 위 건물 검색 */
+.search-box {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: min(300px, calc(100% - 70px));
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  outline: none;
+}
+.search-box input:focus { border-color: var(--primary); }
+.search-results {
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.search-results li {
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.search-results li.active { background: #eef3fb; color: var(--primary); }
+.search-results li.search-empty { color: var(--muted); cursor: default; }
+
+.building-popup .maplibregl-popup-content {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
