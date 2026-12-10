@@ -31,6 +31,7 @@ export type AuthErrorCode =
   | 'auth/weak-password'
   | 'auth/invalid-credential'
   | 'auth/network-request-failed'
+  | 'auth/too-many-requests'
   | 'auth/unknown';
 
 export class AuthError extends Error {
