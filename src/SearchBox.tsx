@@ -7,7 +7,7 @@ interface SearchBoxProps {
   onSelect: (building: Building) => void;
 }
 
-/** 지도 오른쪽 위 건물 검색 상자 */
+/** 지도 위 바 가운데의 건물 검색 상자 */
 export function SearchBox({ buildings, emptyByBuilding, onSelect }: SearchBoxProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -45,7 +45,7 @@ export function SearchBox({ buildings, emptyByBuilding, onSelect }: SearchBoxPro
         ref={inputRef}
         type="search"
         value={query}
-        placeholder="건물 검색 (예: 공대 7호관, 중도)"
+        placeholder="건물 검색 · 공대 7호관, 중도"
         aria-label="건물 검색"
         role="combobox"
         aria-expanded={showList}

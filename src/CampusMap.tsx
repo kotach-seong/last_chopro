@@ -44,6 +44,8 @@ function keepLabelsInsideCampus(style: StyleSpecification): StyleSpecification {
 }
 
 const FIT_PADDING = 24;
+/** 지도 위에 떠 있는 바(약 56px + 여백)에 가리지 않도록 위쪽은 더 비움 */
+const topPadding = (height: number) => Math.min(84, height * 0.25);
 
 /**
  * 캠퍼스 전체가 꼭 맞게 보이는 화면을 "가장 멀리 본 화면"으로 정합니다.
@@ -52,7 +54,8 @@ const FIT_PADDING = 24;
 function lockToCampus(map: maplibregl.Map) {
   map.setMaxBounds(null);
   map.setMinZoom(null);
-  const camera = map.cameraForBounds(CAMPUS_BOUNDS, { padding: FIT_PADDING });
+  const top = topPadding(map.getContainer().clientHeight);
+  const camera = map.cameraForBounds(CAMPUS_BOUNDS, { padding: { top, bottom: FIT_PADDING, left: FIT_PADDING, right: FIT_PADDING } });
   if (!camera || camera.zoom === undefined) return;
   map.jumpTo(camera);
   map.setMinZoom(camera.zoom);
@@ -66,7 +69,7 @@ function showBuilding(map: maplibregl.Map, building: Building, duration: number)
   const { clientWidth: width, clientHeight: height } = map.getContainer();
   const side = Math.min(36, width * 0.15);
   map.fitBounds(boundsOf(building), {
-    padding: { top: Math.min(76, height * 0.25), bottom: Math.min(42, height * 0.18), left: side, right: side },
+    padding: { top: topPadding(height), bottom: Math.min(42, height * 0.18), left: side, right: side },
     maxZoom: 17.5,
     duration,
   });
@@ -128,9 +131,11 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
           maxZoom: 19,
           pitchWithRotate: false,
           dragRotate: false,
+          // 비공식 표시를 지도 출처 표기 줄에 함께 둠 (좁은 화면에서 따로 두면 겹침)
+          attributionControl: { customAttribution: '비공식 학생 프로젝트' },
         });
         mapRef.current = map;
-        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
         map.on('error', (event) => console.error('지도 오류:', event.error));
         lockToCampus(map);
         // 패널이 열리거나 화면 크기가 바뀌면 새 지도 영역에 맞춰 다시 배치

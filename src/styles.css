@@ -65,23 +65,33 @@ html, body, #root { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-family: 'Wanted Sans Variable', 'Wanted Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  letter-spacing: -0.005em;
 }
 
 .app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
-.header {
+
+/* 헤더 대신 지도 위에 떠 있는 둥근 바 */
+.topbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
   display: flex;
   align-items: center;
-  position: relative;
-  z-index: 3;
-  flex: none;
-  gap: 12px;
-  min-height: 60px;
-  padding: 7px 18px;
-  box-shadow: 0 1px 0 var(--line-soft);
+  gap: 8px;
+  max-width: 760px;
+  margin-inline: auto;
+  min-height: 56px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: topbar-in 0.35s var(--ease);
 }
-.header h1 { margin: 0; font-size: 20px; color: var(--primary); white-space: nowrap; }
-.subtitle { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.topbar-brand { flex: none; margin: 0 6px 0 0; font-size: 19px; color: var(--primary); white-space: nowrap; }
+.brand-en { font-weight: 300; }
 
 .map-area {
   flex: 1;
@@ -113,13 +123,11 @@ body {
   text-align: center;
 }
 
-/* 지도 오른쪽 위 건물 검색 */
+/* 떠 있는 바 가운데의 건물 검색 */
 .search-box {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  width: min(300px, calc(100% - 70px));
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 .search-box input {
   width: 100%;
@@ -129,15 +137,19 @@ body {
   font-size: 14px;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 15px center;
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 15px center;
   color: var(--text);
-  box-shadow: var(--shadow-float);
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
-.search-box input:focus { border-color: var(--border); box-shadow: var(--shadow-float), 0 0 0 4px var(--hover); }
+.search-box input::placeholder { color: var(--muted); }
+.search-box input:focus { border-color: var(--border); background-color: var(--surface); box-shadow: 0 0 0 4px var(--hover); }
 .search-results {
-  margin: 6px 0 0;
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  margin: 0;
   padding: 6px;
   list-style: none;
   background: var(--surface);
@@ -572,7 +584,15 @@ body {
 .finder-button:hover { background: var(--hover); }
 .finder-button:active { transform: scale(0.97); }
 .finder-button.active { background: var(--primary); color: var(--on-primary); }
-.finder-button + .auth-area { margin-left: 0; }
+.topbar .finder-button { flex: none; min-height: 44px; }
+.topbar .auth-area { flex: none; margin-left: 0; }
+/* 바 안에서는 닉네임 글자 없이 동그란 아바타만 (닉네임은 메뉴 맨 위에 표시) */
+.topbar .user-button { padding: 0; border: none; }
+.topbar .user-button:hover, .topbar .user-button.open { background: none; }
+.topbar .user-avatar { width: 44px; height: 44px; font-size: 16px; transition: transform 0.15s var(--ease), box-shadow 0.15s; }
+.topbar .user-button:hover .user-avatar, .topbar .user-button.open .user-avatar { box-shadow: 0 0 0 4px var(--hover); }
+.topbar .user-name, .topbar .user-caret { display: none; }
+.topbar .user-menu { top: calc(100% + 12px); }
 .finder-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 14px; }
 .finder-form .form-field select { padding: 8px 10px; font-size: 13px; }
 .sort-buttons { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
@@ -592,8 +612,7 @@ body {
 
 /* 낮·야간 모드에 맞춘 지도와 지도 컨트롤 */
 .campus-map .maplibregl-canvas { filter: var(--map-filter); transition: filter 0.3s; }
-.header, .map-area { transition: background-color 0.3s, color 0.3s; }
-.header { background: var(--bg); }
+.topbar, .map-area { transition: background-color 0.3s, color 0.3s; }
 :root[data-theme='dark'] .maplibregl-ctrl-group { background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
 :root[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: var(--border); }
 :root[data-theme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
@@ -604,9 +623,8 @@ body {
 :root[data-theme='dark'] .building-popup .maplibregl-popup-tip { border-top-color: var(--surface); border-bottom-color: var(--surface); }
 
 @media (max-width: 720px) {
-  .header { gap: 8px; min-height: 56px; padding-inline: 12px; }
-  .header h1 { font-size: 18px; }
-  .header .subtitle { display: none; }
+  .topbar { top: 10px; left: 10px; right: 10px; gap: 6px; min-height: 52px; padding-left: 16px; }
+  .topbar-brand { font-size: 17px; margin-right: 2px; }
   .map-area.has-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42%) minmax(0, 1fr); }
   /* 작은 화면: 아래에서 올라온 시트처럼. 위쪽만 둥글게, 지도 쪽으로 그림자 */
   .room-panel {
@@ -642,12 +660,19 @@ body {
 }
 
 @media (max-width: 480px) {
-  .finder-button { min-height: 44px; padding-inline: 10px; font-size: 13px; }
+  .finder-button { min-height: 44px; padding-inline: 14px; font-size: 13px; }
+  .finder-label-long, .brand-en { display: none; }
   .user-button { min-height: 44px; }
   .user-name { display: none; }
-  .search-box input { font-size: 16px; }
+  /* 16px 미만이면 iOS가 입력할 때 화면을 확대함 */
+  .search-box input { font-size: 16px; padding-left: 36px; background-position: 13px center; }
+  .search-box input::placeholder { font-size: 14px; }
 }
 
+@keyframes topbar-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes panel-in {
   from { opacity: 0; transform: translateY(8px) scale(0.99); }
   to { opacity: 1; transform: none; }
@@ -669,7 +694,7 @@ body {
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .room-panel, .room-detail, .user-menu, .dialog, .dialog-backdrop { animation: none; }
+  .topbar, .room-panel, .room-detail, .user-menu, .dialog, .dialog-backdrop { animation: none; }
 }
 
 /* ───────── 첫 화면 (JBNU 빈강) — 검정 바탕 + 흰 글자 ───────── */
@@ -849,7 +874,7 @@ body {
 }
 
 /* 로그인 후 헤더 이름 */
-.header h1 { font-weight: 300; letter-spacing: -0.01em; }
+.topbar-brand { font-weight: 300; letter-spacing: -0.01em; }
 .brand-accent { font-weight: 800; color: var(--text); }
 .app-loading { height: 100%; background: #0a0a0a; }
 .app { animation: rise-in 0.4s ease-out; }
