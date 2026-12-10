@@ -145,7 +145,7 @@
 | 체크인 → **비정기 사용 등록** | 동아리방 사용·특강처럼 정기 수업이 아닌 사용을 등록 (2026-12-03 사용자 결정) | 규칙: 2주 앞까지·지난 시간 불가 / 30분 단위·최대 4시간 / 정규 수업과 겹치면 거절 / 다른 등록과 겹치면 거절(먼저 등록한 사람 우선) / 1인 예정 5건까지. 취소는 삭제하지 않고 '취소됨'으로 보관(soft delete) |
 | 색감·낮/야간 모드 | **검정·흰색**, 닉네임 메뉴에서 낮·야간 모드 전환 (2026-12-03 사용자 요청) | 지도는 CSS filter로 흑백(야간은 반전). 상태 색(초록·빨강·주황)과 노란 ★만 색을 씀 |
 | JCloud 인스턴스 | 미정 | |
-| GitHub 저장소 | https://github.com/kotach-seong/last_chopro | 단계마다 브랜치 → PR → main 병합. gh CLI가 없어 PR은 사용자가 웹에서 만듦 |
+| GitHub 저장소 | https://github.com/kotach-seong/last_chopro | 단계마다 **Issue → 브랜치 → PR(본문에 `Closes #번호`) → main 병합**. gh CLI 설치·로그인됨(2026-12-10), 에이전트가 `gh`로 Issue·PR 생성 가능. Windows에서 PATH에 없으면 `C:/Program Files/GitHub CLI/gh.exe` |
 
 ## 8. 작업 규칙 (에이전트용)
 
@@ -232,12 +232,15 @@
 | 2026-12-10 | 커밋 전 재검증 | `feature/landing` 미커밋 변경(지도 중심 디자인·캠퍼스 섬), 로컬 Vite | `tsc -b`, `npm test`, `npm run build` → 첫 화면 확인 → 새 테스트 계정 가입 → 공대 7호관 검색·선택 → 빈 강의실만 → 390×844 확인 | 오류 없이 섬·로그인 표시, 검색 결과에 빈 강의실 수, 필터 후 빈 강의실만, 모바일에서 지도 위·패널 아래 | 통과: 타입 오류·콘솔 오류 없음, 테스트 112개·빌드 통과(500 kB 청크 경고만). 첫 화면 375/557곳, 공대 7호관 14곳 중 8곳 → 필터 후 8개 행(층별 3·1·3·1). 390px에서 헤더 59px, 지도 59~389px, 패널 389~844px, 가로 넘침 없음 |
 | 2026-12-10 | 부드러운 디자인 | 로컬 Vite·테스트 사용자, PC·390×844, 낮·야간 모드 | 공대 7호관 검색·선택 → 105호 펼치기 → 낮 모드 전환 → 390px 확인 → 빈 강의실 찾기 | 배치·기능은 그대로, 패널이 둥근 카드로 뜨고 버튼·상태 표시가 둥글게 바뀜, 지도 출처 표기 안 가려짐 | 통과: 펼친 강의실 바탕색 처음엔 중첩 목록에서 안 보여 선택자 수정 후 확인. 390px에서 시트가 지도 출처 표기를 가려 출처를 18px 올림(출처 아래 끝 360px < 시트 370px). 가로 넘침 없음. 테스트 112개·빌드 통과 |
 | 2026-12-10 | 지도 위 떠 있는 바·글꼴 | 로컬 Vite·테스트 사용자, 1280×800·390×844 | 화면 위치 측정 → "공대" 검색 → 결과 선택 → 닉네임 메뉴 열기 | 헤더 줄 없이 지도가 화면 전체, 바가 패널·출처 표기와 겹치지 않음, Wanted Sans 적용 | 통과: PC 바 55~815px(지도 영역 가운데)·패널 위쪽 12px로 나란함, 메뉴 정상. 390px 바 10~380px, "찾기"로 줄어듦, 검색 목록 8개, 가로 넘침 없음. 처음엔 "비공식 학생 프로젝트" 표시가 좁은 화면에서 지도 출처와 겹쳐 출처 줄 안으로 옮김. 콘솔 오류 없음, 테스트 112개·빌드 통과. 미리보기 창 캡처가 잘려 화면 확인은 위치 수치로 함 |
+| 2026-12-10 | GitHub Actions | `ci/github-actions` 브랜치(main `66e51a7`에서 분기), 로컬에서 같은 명령으로 테스트 111개·빌드 통과 확인 | 워크플로 커밋 2개 push | 마지막 커밋에서 `npm ci` → 테스트 → 빌드 성공 | 통과: `3d2cab1` 성공(run 48442208681). 앞선 `aad9bb9` 실행은 같은 브랜치 새 push로 의도대로 취소됨 |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: 로컬 `origin/main` 기록에 PR #1~5(지도·시간표·강의실 패널·로그인·즐겨찾기) 병합이 확인됨. `feature/reservations`, `feature/finder`, `feature/landing`은 각각 원격 추적 브랜치가 있음. 현재 `feature/landing`의 첫 화면·로그인 필수(`824e213`)와 흑백·낮/야간 모드(`c28284f`)에 이어 지도 중심 디자인·캠퍼스 섬을 2026-12-10에 커밋함(아직 push 전이면 push 필요). `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
+- 단계: `main`에 PR #1~8(지도·시간표·강의실 패널·로그인·즐겨찾기·사용 등록·찾기·첫 화면 `c28284f`까지) 병합됨. `feature/landing`에는 그 뒤 커밋 3개(`00212a5` 지도 중심·캠퍼스 섬, `17f7692` 부드러운 디자인, `ca28bba` 떠 있는 바·Wanted Sans)가 push돼 있고 **새 PR 필요**. `ci/github-actions`(main에서 분기, `aad9bb9`·`3d2cab1`)도 push됨 — **이 PR을 먼저 병합**하면 이후 PR에 빌드·테스트 결과가 붙음. `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
+- GitHub Issue(2026-12-10 작성): 지난 작업 #9~#16은 PR #1~#8과 1:1로 연결해 닫음(본문에 "소급 작성" 명시, PR에도 관련 Issue 댓글). 열린 Issue: #17 GitHub Actions(`ci/github-actions`), #18 지도 중심 화면·디자인(`feature/landing`), #19 Firebase Auth, #20 Firestore·Rules, #21 JCloud 배포, #22 README·보고서·영상. 새 PR 본문에 `Closes #번호`를 넣어 병합 시 자동으로 닫히게 함
+- GitHub Actions: `.github/workflows/ci.yml`(ci 브랜치에만 있음, 병합 전). push·main 대상 PR마다 Node 24에서 `npm ci` → `npm test` → `npm run build`, dist를 Artifacts로 7일 보관
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -259,7 +262,7 @@
 - 지도 중심 디자인: 지도에서 건물 외곽을 눌러 상세 열기. 사용자 피드백으로 지도 위 숫자 배지와 범례 제거. `src/App.tsx`에서 현재 시각과 사용 등록을 받아 `countEmptyRooms`로 건물별 개수를 집계하고, 검색 결과와 건물 상세는 같은 시각과 사용 등록을 사용함. `src/styles.css`에서 PC는 지도 옆, 720px 이하는 지도 아래에 패널 배치. `RoomPanel`에서 층별 구조와 함께 전체·빈 강의실만 전환. `Landing` 로그인·가입 버튼은 첫 화면에 즉시 표시. 현재 `feature/landing` 작업 폴더에 반영하고 로컬 브라우저로 검증함.
 - 부드러운 디자인(2026-12-10): `src/styles.css` 맨 위에 `--radius-sm/--radius/--radius-lg`, `--shadow-soft/--shadow-float`, `--ease` 변수. 패널은 PC에서 지도 옆 둥근 카드(여백 12px), 720px 이하에선 위가 둥근 시트(손잡이 표시, 지도 위로 18px 겹침). 전환 버튼은 알약 모양 세그먼트, 강의실 상태는 둥근 배지, 펼친 강의실은 회색 바탕. `prefers-reduced-motion`이면 새 움직임 끔
 - 지도 위 바(2026-12-10): `App.tsx`의 `.topbar`가 `.map-view` 안에 떠 있음(헤더 줄 없음). 검색창은 바 가운데, 확대·축소 버튼은 오른쪽 아래, "비공식 학생 프로젝트"는 지도 출처 표기 줄(`attributionControl.customAttribution`). 지도는 바에 가리지 않게 위쪽 여백(`topPadding`)을 더 둠. 480px 이하에선 "JBNU"·"빈 강의실" 글자를 숨김. 글꼴은 `index.html`의 Wanted Sans(jsDelivr, 나눠 받기)
-- 다음 할 일: 남은 기능 상의(현장 제보, 관리자 등) → 기능 다 끝나면 GitHub Actions·Firebase·JCloud (사용자 지시: 기능 먼저)
+- 다음 할 일 (마감 12/15): PR 2개 병합(ci → landing) → **Firebase 연결**(사용자가 프로젝트 생성·웹 설정값 전달 필요, 12/11–12) → JCloud 배포(접속 정보 필요, 12/12–13) → README·보고서·시연 영상(12/14–15). 현장 제보·관리자 기능은 시간상 빼는 것을 추천함(사용자 확정 전)
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -312,3 +315,5 @@
 | 2026-12-10 | Claude Code | `feature/landing`의 미커밋 작업(지도 중심 디자인, 첫 화면 캠퍼스 섬, 건물별 빈 강의실 집계)을 점검·재검증하고 커밋. 테스트 112개·빌드·브라우저(PC·390px) 통과 |
 | 2026-12-10 | Claude Code | 사용자 요청("배치는 좋은데 딱딱함")에 따라 로그인 후 화면을 부드럽게: 둥근 카드 패널·시트, 알약 버튼·검색창, 상태 배지, 옅은 그림자, 짧은 등장 움직임. 낮·야간·390px 확인, 테스트 112개·빌드 통과 |
 | 2026-12-10 | Claude Code | 헤더 줄을 지도 위에 떠 있는 둥근 바로 바꾸고(C안, 사용자 선택) 글꼴을 Wanted Sans로 변경. PC·390px 위치 검증, 테스트 112개·빌드 통과 |
+| 2026-12-10 | Claude Code | GitHub Actions(`ci/github-actions`) 추가·첫 실행 성공. 과제 안내문과 대조해 남은 일 정리: Firebase(Auth·Firestore·Rules) 전무, JCloud 배포, GitHub Issue 0개, README Firebase 설명, 보고서·영상·테스트 계정, 개인/팀 여부 미정 |
+| 2026-12-10 | Claude Code | gh CLI 설치(사용자 로그인) 후 GitHub Issue 14개 작성: 지난 작업 8개(#9~#16)는 PR #1~#8과 연결해 닫고, 남은 작업 6개(#17~#22)는 열어 둠 |
