@@ -3,6 +3,7 @@
  * - 누가 하는지(로그인·본인 확인) → 검사 규칙(Chain) → 상태별 허용 여부(State) → 저장(Repository)
  */
 import type { AuthService } from '../auth/types';
+import { randomId } from '../randomId';
 import type { TimetableRoom } from '../timetable/types';
 import type { ReservationRepository } from './ReservationRepository';
 import { assertValid, buildReservationRules, MAX_DAYS_AHEAD, MAX_SLOTS, MAX_UPCOMING_PER_USER, TITLE_MAX, TITLE_MIN } from './rules';
@@ -50,7 +51,7 @@ export class ReservationService {
   private readonly createId: () => string;
   private readonly rules = buildReservationRules();
 
-  constructor({ repository, auth, findRoom, clock = () => new Date(), createId = () => crypto.randomUUID() }: ReservationServiceOptions) {
+  constructor({ repository, auth, findRoom, clock = () => new Date(), createId = randomId }: ReservationServiceOptions) {
     this.repository = repository;
     this.auth = auth;
     this.findRoom = findRoom;
