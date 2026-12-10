@@ -18,6 +18,15 @@ npm test         # 자동화 테스트
 npm run build    # 배포용 빌드 → dist/
 ```
 
+### Firebase 설정 (`.env`)
+
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들고 **Authentication → 로그인 방법 → 이메일/비밀번호**를 사용 설정합니다.
+2. **Firestore Database**를 만듭니다 (위치 `asia-northeast3`, 프로덕션 모드).
+3. 프로젝트 설정 → 내 앱 → 웹 앱(`</>`)을 등록하고 `firebaseConfig` 값을 확인합니다.
+4. `.env.example`을 `.env`로 복사해 값을 채웁니다. `.env`는 git에 올라가지 않습니다.
+
+`.env`가 없거나 값이 비어 있으면 Firebase 없이 **로컬 모드**(이 브라우저에만 저장)로 실행됩니다. GitHub Actions는 이 모드로 테스트·빌드합니다.
+
 ## 자동 빌드·테스트 (GitHub Actions)
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)이 아래 경우에 자동으로 돕니다.
@@ -26,16 +35,15 @@ npm run build    # 배포용 빌드 → dist/
 - Node.js 24에서 `npm ci` → `npm test` → `npm run build` 순서로 실행하고, 하나라도 실패하면 PR에 빨간 X가 표시됩니다.
 - 빌드 결과(`dist/`)는 실행 결과 화면의 Artifacts에 7일간 보관됩니다.
 
-## 첫 화면과 로그인 (현재 로컬 모드)
+## 첫 화면과 로그인 (Firebase Authentication)
 
 **로그인해야 서비스에 들어갈 수 있습니다.** 처음 접속하면 첫 화면에서 제목 글자가 위에서 하나씩 내려오고, 지금 비어 있는 강의실 수와 로그인·회원가입 버튼이 나타납니다. 로그인하면 지도 화면으로 들어가고, 로그아웃하면 다시 첫 화면으로 돌아갑니다. (운영체제의 "동작 줄이기" 설정을 켜 두면 움직임 없이 바로 표시됩니다.)
 
-이메일·비밀번호로 회원가입·로그인·로그아웃할 수 있습니다. 지금은 Firebase를 연결하기 전이라 **로컬 모드**로 동작합니다.
+이메일·비밀번호로 회원가입·로그인·로그아웃할 수 있습니다. `.env`에 Firebase 설정이 있으면 **Firebase Authentication**을 쓰고(`src/auth/FirebaseAuthService.ts`), 없으면 **로컬 모드**(`src/auth/LocalAuthService.ts`)로 동작합니다. 두 구현은 같은 `AuthService` 약속을 지키고, `src/auth/index.ts`에서 하나를 고릅니다.
 
-- 계정과 로그인 상태는 이 PC 브라우저의 localStorage에만 저장됩니다. 다른 PC·브라우저와 공유되지 않고, 브라우저 데이터를 지우면 사라집니다.
-- 비밀번호는 그대로 저장하지 않고 salt를 붙인 SHA-256 해시만 저장합니다.
-- 비밀번호 6자 이상, 닉네임 2~12자. 오류 코드는 Firebase Authentication과 같은 이름(`auth/...`)을 씁니다.
-- Firebase로 바꿀 때는 같은 `AuthService` 약속을 지키는 구현을 만들고 `src/auth/index.ts`에서 바꿔 끼웁니다.
+- Firebase 모드: 로그인 상태는 Firebase가 브라우저에 보관해 새로고침해도 유지됩니다. 닉네임은 사용자 프로필(displayName)에 저장합니다.
+- 로컬 모드: 계정은 이 브라우저의 localStorage에만, 비밀번호는 salt를 붙인 SHA-256 해시로만 저장합니다.
+- 비밀번호 6자 이상, 닉네임 2~12자. Firebase 오류 코드(`auth/...`)는 앱의 오류 코드로 바꿔 한국어로 안내합니다. 없는 계정과 틀린 비밀번호는 가입 여부를 알려 주지 않도록 같은 문구로 안내합니다.
 
 ## 낮·야간 모드
 
