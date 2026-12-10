@@ -7,18 +7,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Building } from './search/searchBuildings';
 import type { TimetableRoom } from './timetable/types';
-import { describeStatus, getRoomStatus, slotTime, statusTone, toDaySlot } from './timetable/roomStatus';
-import { formatNow, useNow } from './useNow';
+import { describeStatus, getRoomStatus, slotTime, statusTone, toDaySlot, type ClassBlock, type RoomStatus } from './timetable/roomStatus';
+import { formatNow } from './useNow';
 import { useAuth } from './auth';
 import { useFavorites } from './favorites';
 import { FavoriteStar } from './favorites/FavoriteStar';
-import { reservationBlocksByRoom, useReservations } from './reservations';
 import { buildRoomTree, RoomGroup, type RoomLeaf } from './timetable/roomTree';
-import type { RoomStatus } from './timetable/roomStatus';
 
 interface RoomPanelProps {
   building: Building;
   rooms: readonly TimetableRoom[];
+  now: Date;
+  blocks: ReadonlyMap<string, readonly ClassBlock[]>;
   /** 처음부터 펼쳐 둘 강의실 (내 강의실에서 눌러 들어온 경우) */
   focusRoomId?: string;
   /** 목록(찾기 결과·내 강의실 등)에서 들어왔으면 돌아가기 버튼 */
@@ -36,12 +36,11 @@ interface Row {
   status: RoomStatus;
 }
 
-export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClose }: RoomPanelProps) {
-  const now = useNow();
+export function RoomPanel({ building, rooms, now, blocks, focusRoomId, back, onReserve, onClose }: RoomPanelProps) {
   const auth = useAuth();
   const favorites = useFavorites();
-  const reservations = useReservations();
   const [openRoom, setOpenRoom] = useState<string | null>(focusRoomId ?? null);
+  const [onlyEmpty, setOnlyEmpty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** 접어 둔 층·건물 묶음 */
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -50,6 +49,7 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
   // 다른 건물·강의실로 바뀌면 펼친 강의실을 다시 정하고 그 줄로 스크롤
   useEffect(() => {
     setOpenRoom(focusRoomId ?? null);
+    setOnlyEmpty(false);
     setError(null);
     setCollapsed(new Set());
   }, [building.id, focusRoomId]);
@@ -61,7 +61,6 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
   const { day: today, slot: currentSlot } = toDaySlot(now);
   const signedIn = auth.status === 'signedIn';
 
-  const blocks = reservationBlocksByRoom(reservations, now);
   const rows: Row[] = rooms.map((room) => ({ room, label: `${room.room}호`, status: getRoomStatus(room, now, blocks.get(room.id)) }));
 
   // 건물 → (시간표 건물) → 층 → 강의실 (Composite). 개수는 어느 단계든 summary()로
@@ -73,6 +72,7 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
     empty: (r) => r.status.empty,
   });
   const total = tree.summary();
+  const isVisible = (node: RoomGroup<Row> | RoomLeaf<Row>) => !onlyEmpty || node.summary().empty > 0;
 
   const toggleGroup = (key: string) =>
     setCollapsed((prev) => {
@@ -145,13 +145,13 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
             {count}개 중 <strong>{empty}개</strong> 비어 있음
           </span>
         </button>
-        {!isCollapsed && <ul className="room-sublist">{group.children.map((child) => (child instanceof RoomGroup ? renderGroup(child) : renderRoom(child)))}</ul>}
+        {!isCollapsed && <ul className="room-sublist">{group.children.filter(isVisible).map((child) => (child instanceof RoomGroup ? renderGroup(child) : renderRoom(child)))}</ul>}
       </li>
     );
   };
 
   return (
-    <aside className="room-panel" aria-label={`${building.name} 강의실`}>
+    <aside className="room-panel building-panel" aria-label={`${building.name} 강의실`}>
       <header className="room-panel-header">
         <div>
           {back && (
@@ -162,7 +162,7 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
           <h2>{building.name}</h2>
           {total.total > 0 && (
             <p>
-              강의실 {total.total}개 중 <strong>{total.empty}개 비어 있음</strong> · {formatNow(now)} 기준
+              <strong>빈 강의실 {total.empty}곳</strong> · 전체 {total.total}곳 · {formatNow(now)} 기준
             </p>
           )}
         </div>
@@ -170,6 +170,13 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
           ×
         </button>
       </header>
+
+      {total.total > 0 && (
+        <div className="room-filters" role="group" aria-label="강의실 표시">
+          <button type="button" aria-pressed={!onlyEmpty} onClick={() => setOnlyEmpty(false)}>전체</button>
+          <button type="button" aria-pressed={onlyEmpty} onClick={() => setOnlyEmpty(true)}>빈 강의실만</button>
+        </div>
+      )}
 
       {error && (
         <p className="panel-error" role="alert">
@@ -179,9 +186,11 @@ export function RoomPanel({ building, rooms, focusRoomId, back, onReserve, onClo
 
       {total.total === 0 ? (
         <p className="room-panel-empty">이 건물은 시간표에 등록된 강의실이 없습니다.</p>
+      ) : onlyEmpty && total.empty === 0 ? (
+        <p className="room-panel-empty">지금 비어 있는 강의실이 없습니다.</p>
       ) : (
         <ul className="room-list">
-          {tree.children.map((child) => (child instanceof RoomGroup ? renderGroup(child) : renderRoom(child)))}
+          {tree.children.filter(isVisible).map((child) => (child instanceof RoomGroup ? renderGroup(child) : renderRoom(child)))}
         </ul>
       )}
       {!signedIn && <p className="room-panel-hint">로그인하면 ☆ 즐겨찾기와 사용 등록(동아리·특강 등)을 할 수 있습니다.</p>}

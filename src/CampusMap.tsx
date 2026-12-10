@@ -60,6 +60,17 @@ function lockToCampus(map: maplibregl.Map) {
 }
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
+const BUILDING_LAYER = 'buildings-fill';
+
+function showBuilding(map: maplibregl.Map, building: Building, duration: number) {
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  const side = Math.min(36, width * 0.15);
+  map.fitBounds(boundsOf(building), {
+    padding: { top: Math.min(76, height * 0.25), bottom: Math.min(42, height * 0.18), left: side, right: side },
+    maxZoom: 17.5,
+    duration,
+  });
+}
 
 /** 선택한 건물을 지도 데이터 형태로 바꿉니다. */
 function toFeature(building: Building): Feature {
@@ -80,7 +91,7 @@ function boundsOf(building: Building): maplibregl.LngLatBounds {
 interface CampusMapProps {
   /** 지도에 그릴(클릭할 수 있는) 건물들 */
   buildings: readonly Building[];
-  /** 시간표 강의실이 있는 건물 id. 지도에서 조금 진하게 칠함 */
+  /** 시간표가 연결된 건물 id. 해당 건물을 조금 더 진하게 표시합니다. */
   buildingsWithRooms: ReadonlySet<string>;
   /** 검색이나 클릭으로 고른 건물. 지도가 그쪽으로 이동하고 강조 표시합니다. */
   selected: Building | null;
@@ -91,17 +102,22 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // 지도는 한 번만 만들기 때문에, 클릭 처리에서 항상 최신 값을 쓰도록 ref에 담아 둠
-  const latest = useRef({ buildings, onSelect });
-  latest.current = { buildings, onSelect };
+  const latest = useRef({ buildings, buildingsWithRooms, selected, onSelect });
+  latest.current = { buildings, buildingsWithRooms, selected, onSelect };
 
   useEffect(() => {
     if (!containerRef.current) return;
     let map: maplibregl.Map | null = null;
     let cancelled = false;
+    const controller = new AbortController();
 
-    fetch(STYLE_URL)
-      .then((res) => res.json() as Promise<StyleSpecification>)
+    fetch(STYLE_URL, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`지도 스타일 요청 실패 (${res.status})`);
+        return res.json() as Promise<StyleSpecification>;
+      })
       .then((style) => {
         if (cancelled || !containerRef.current) return;
         map = new maplibregl.Map({
@@ -117,8 +133,12 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
         map.on('error', (event) => console.error('지도 오류:', event.error));
         lockToCampus(map);
-        // 창 크기가 바뀌면 "캠퍼스 전체 화면"도 달라지므로 다시 계산
-        map.on('resize', () => lockToCampus(map!));
+        // 패널이 열리거나 화면 크기가 바뀌면 새 지도 영역에 맞춰 다시 배치
+        map.on('resize', () => {
+          const current = map!;
+          lockToCampus(current);
+          if (latest.current.selected) showBuilding(current, latest.current.selected, 0);
+        });
         if (import.meta.env.DEV) (window as unknown as { __map: maplibregl.Map }).__map = map;
 
         map.on('load', () => {
@@ -132,33 +152,38 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
             type: 'geojson',
             data: {
               type: 'FeatureCollection',
-              features: latest.current.buildings.map((b) => ({ ...toFeature(b), properties: { id: b.id, name: b.name, hasRooms: buildingsWithRooms.has(b.id) } })),
+              features: latest.current.buildings.map((b) => ({ ...toFeature(b), properties: { id: b.id, name: b.name, hasRooms: latest.current.buildingsWithRooms.has(b.id) } })),
             },
           });
           m.addLayer({
-            id: 'buildings-fill',
+            id: BUILDING_LAYER,
             type: 'fill',
             source: 'buildings',
             paint: { 'fill-color': '#111111', 'fill-opacity': ['case', ['get', 'hasRooms'], 0.28, 0.03] },
           });
-          m.on('click', 'buildings-fill', (event) => {
-            const id = event.features?.[0]?.properties?.id;
-            const building = latest.current.buildings.find((b) => b.id === id);
-            if (building) latest.current.onSelect(building);
-          });
-          m.on('mouseenter', 'buildings-fill', () => (m.getCanvas().style.cursor = 'pointer'));
-          m.on('mouseleave', 'buildings-fill', () => (m.getCanvas().style.cursor = ''));
-
           m.addSource('selected-building', { type: 'geojson', data: EMPTY });
           m.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-building', paint: { 'fill-color': '#000000', 'fill-opacity': 0.7 } });
           m.addLayer({ id: 'selected-outline', type: 'line', source: 'selected-building', paint: { 'line-color': '#000000', 'line-width': 2.5 } });
+
+          m.on('click', BUILDING_LAYER, (event) => {
+            const id = event.features?.[0]?.properties.id;
+            const building = latest.current.buildings.find((b) => b.id === id);
+            if (building) latest.current.onSelect(building);
+          });
+          m.on('mouseenter', BUILDING_LAYER, () => { m.getCanvas().style.cursor = 'pointer'; });
+          m.on('mouseleave', BUILDING_LAYER, () => { m.getCanvas().style.cursor = ''; });
           setReady(true);
         });
       })
-      .catch((error) => console.error('지도 스타일을 불러오지 못했습니다.', error));
+      .catch((error) => {
+        if (cancelled) return;
+        console.error('지도 스타일을 불러오지 못했습니다.', error);
+        setLoadFailed(true);
+      });
 
     return () => {
       cancelled = true;
+      controller.abort();
       map?.remove();
       mapRef.current = null;
       setReady(false);
@@ -169,14 +194,11 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    const source = map.getSource('selected-building') as maplibregl.GeoJSONSource | undefined;
+    const source = map.getSource<maplibregl.GeoJSONSource>('selected-building');
     source?.setData(selected ? toFeature(selected) : EMPTY);
     if (!selected) return;
 
-    // 오른쪽에 강의실 패널(약 330px)이 뜨므로 그만큼 비워 두고 건물을 보여 줌
-    const width = map.getContainer().clientWidth;
-    const right = Math.min(350, width * 0.45);
-    map.fitBounds(boundsOf(selected), { padding: { top: 80, bottom: 60, left: 60, right }, maxZoom: 17.5, duration: 800 });
+    showBuilding(map, selected, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500);
     const popup = new maplibregl.Popup({ closeButton: false, offset: 8, className: 'building-popup' })
       .setLngLat(selected.center)
       .setText(selected.name)
@@ -186,5 +208,14 @@ export function CampusMap({ buildings, buildingsWithRooms, selected, onSelect }:
     };
   }, [ready, selected]);
 
-  return <div ref={containerRef} className="campus-map" aria-label="전북대학교 전주캠퍼스 지도" />;
+  return (
+    <>
+      <div ref={containerRef} className="campus-map" aria-label="전북대학교 전주캠퍼스 지도" />
+      {!ready && (
+        <p className="map-message" role="status">
+          {loadFailed ? '지도를 불러오지 못했습니다. 건물 검색은 사용할 수 있습니다.' : '지도를 불러오는 중…'}
+        </p>
+      )}
+    </>
+  );
 }
