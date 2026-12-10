@@ -1,9 +1,10 @@
 /**
  * 첫 화면: 로그인하지 않은 사용자가 보는 화면 (로그인해야 지도 화면에 들어감)
- * 제목 글자가 위에서 하나씩 떨어지듯 내려오고, 이어서 설명·숫자·버튼이 차례로 나타남
+ * 제목과 로그인 사이에 캠퍼스 모형을 띄웁니다.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AuthDialog } from './auth/AuthDialog';
+import { CampusIsland } from './CampusIsland';
 import { ROOM_BY_ID } from './data/rooms';
 import { countEmptyRooms } from './timetable/roomStatus';
 import { formatNow, useNow } from './useNow';
@@ -73,6 +74,8 @@ export function Landing() {
           지금 비어 있는 강의실, 한눈에.
         </p>
 
+        <CampusIsland />
+
         <div className="landing-stat reveal" style={{ animationDelay: `${LETTER_COUNT * LETTER_DELAY + 450}ms` }}>
           <span className="landing-stat-label">지금 비어 있는 강의실</span>
           <span className="landing-stat-number">
@@ -82,7 +85,7 @@ export function Landing() {
           <span className="landing-stat-time">{formatNow(now)} · 수강편람 시간표 기준</span>
         </div>
 
-        <div className="landing-actions reveal" style={{ animationDelay: `${LETTER_COUNT * LETTER_DELAY + 700}ms` }}>
+        <div className="landing-actions">
           <button type="button" className="landing-login" onClick={() => setDialog('signIn')}>
             로그인하기
           </button>

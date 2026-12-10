@@ -50,6 +50,7 @@ export function AuthArea({ menuItems = [] }: AuthAreaProps) {
         <button
           type="button"
           className={`user-button${menuOpen ? ' open' : ''}`}
+          aria-label={`${nickname} 메뉴`}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}

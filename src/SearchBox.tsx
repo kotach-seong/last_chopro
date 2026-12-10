@@ -1,16 +1,18 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { searchBuildings, type Building } from './search/searchBuildings';
 
 interface SearchBoxProps {
   buildings: readonly Building[];
+  emptyByBuilding: ReadonlyMap<string, number>;
   onSelect: (building: Building) => void;
 }
 
-/** 지도 오른쪽 위 건물 검색 상자 */
-export function SearchBox({ buildings, onSelect }: SearchBoxProps) {
+/** 지도 위 바 가운데의 건물 검색 상자 */
+export function SearchBox({ buildings, emptyByBuilding, onSelect }: SearchBoxProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
 
   const results = useMemo(() => searchBuildings(buildings, query), [buildings, query]);
@@ -40,9 +42,10 @@ export function SearchBox({ buildings, onSelect }: SearchBoxProps) {
   return (
     <div className="search-box">
       <input
+        ref={inputRef}
         type="search"
         value={query}
-        placeholder="건물 검색 (예: 공대 7호관, 중도)"
+        placeholder="건물 검색 · 공대 7호관, 중도"
         aria-label="건물 검색"
         role="combobox"
         aria-expanded={showList}
@@ -69,14 +72,17 @@ export function SearchBox({ buildings, onSelect }: SearchBoxProps) {
                 role="option"
                 aria-selected={index === active}
                 className={index === active ? 'active' : undefined}
-                // blur보다 먼저 실행되도록 mousedown에서 선택
-                onMouseDown={(event) => {
-                  event.preventDefault();
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
                   choose(building);
+                  inputRef.current?.blur();
                 }}
                 onMouseEnter={() => setActive(index)}
               >
                 {building.name}
+                {emptyByBuilding.has(building.id) && (
+                  <span className="search-availability">빈 강의실 {emptyByBuilding.get(building.id)}곳</span>
+                )}
               </li>
             ))
           )}
