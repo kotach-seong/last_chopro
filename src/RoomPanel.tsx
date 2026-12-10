@@ -138,7 +138,7 @@ export function RoomPanel({ building, rooms, now, blocks, focusRoomId, back, onR
       <li key={group.key} className="room-group">
         <button type="button" className="group-header" aria-expanded={!isCollapsed} onClick={() => toggleGroup(group.key)}>
           <span className="group-caret" aria-hidden="true">
-            {isCollapsed ? '▸' : '▾'}
+            ▾
           </span>
           <span className="group-label">{group.label}</span>
           <span className="group-count">

@@ -1,15 +1,22 @@
 /* 색은 모두 변수로. 낮 모드가 기본, 닉네임 메뉴에서 야간 모드로 바꾸면 <html data-theme="dark"> */
 :root {
-  --bg: #ffffff;
+  --bg: #f6f6f4;
   --surface: #ffffff;
-  --surface-2: #f6f6f6;
-  --hover: #efefef;
-  --line-soft: #f0f0f0;
-  --text: #111111;
-  --muted: #6b6b6b;
-  --border: #e3e3e3;
-  --primary: #111111;
+  --surface-2: #f4f4f2;
+  --hover: #ececea;
+  --line-soft: #f0f0ee;
+  --text: #1c1c1c;
+  --muted: #73736f;
+  --border: #e6e6e2;
+  --primary: #1c1c1c;
   --on-primary: #ffffff;
+  /* 모서리·그림자: 딱딱한 선 대신 둥근 모서리와 옅은 그림자로 구분 */
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.07);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --green: #2b8a3e;
   --green-bg: #edf7ee;
   --red: #c92a2a;
@@ -26,16 +33,18 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-2: #1b1b1b;
-  --hover: #242424;
-  --line-soft: #1e1e1e;
-  --text: #f2f2f2;
-  --muted: #8c8c8c;
-  --border: #2a2a2a;
-  --primary: #f2f2f2;
-  --on-primary: #0a0a0a;
+  --bg: #0e0e0e;
+  --surface: #171717;
+  --surface-2: #1f1f1f;
+  --hover: #282828;
+  --line-soft: #222222;
+  --text: #ededed;
+  --muted: #929292;
+  --border: #2c2c2c;
+  --primary: #ededed;
+  --on-primary: #111111;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
   --green: #51cf66;
   --green-bg: #183022;
   --red: #ff6b6b;
@@ -69,7 +78,7 @@ body {
   gap: 12px;
   min-height: 60px;
   padding: 7px 18px;
-  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--line-soft);
 }
 .header h1 { margin: 0; font-size: 20px; color: var(--primary); white-space: nowrap; }
 .subtitle { color: var(--muted); font-size: 13px; white-space: nowrap; }
@@ -81,9 +90,10 @@ body {
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   overflow: clip;
-  background: var(--surface-2);
+  background: var(--bg);
 }
-.map-area.has-panel { grid-template-columns: minmax(0, 1fr) clamp(315px, 32vw, 400px); }
+/* 넓은 화면: 패널은 지도 옆에 떠 있는 둥근 카드 */
+.map-area.has-panel { grid-template-columns: minmax(0, 1fr) clamp(330px, 32vw, 412px); }
 .map-view { position: relative; isolation: isolate; min-width: 0; min-height: 0; }
 .campus-map { position: absolute; inset: 0; }
 .map-message {
@@ -94,9 +104,10 @@ body {
   width: max-content;
   max-width: 85%;
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-soft);
   color: var(--muted);
   font-size: 14px;
   text-align: center;
@@ -112,26 +123,26 @@ body {
 }
 .search-box input {
   width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 10px 16px 10px 40px;
   font: inherit;
   font-size: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 15px center;
   color: var(--text);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-float);
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.search-box input:focus { border-color: var(--primary); }
+.search-box input:focus { border-color: var(--border); box-shadow: var(--shadow-float), 0 0 0 4px var(--hover); }
 .search-results {
-  margin: 4px 0 0;
-  padding: 4px 0;
+  margin: 6px 0 0;
+  padding: 6px;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
   max-height: 320px;
   overflow-y: auto;
 }
@@ -140,16 +151,19 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   cursor: pointer;
 }
-.search-results li.active { background: var(--hover); color: var(--primary); }
+.search-results li.active { background: var(--surface-2); color: var(--primary); }
 .search-results li.search-empty { color: var(--muted); cursor: default; }
 .search-availability { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 .building-popup .maplibregl-popup-content {
-  padding: 6px 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
@@ -161,9 +175,12 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  margin: 12px 12px 12px 0;
   background: var(--surface);
-  border-left: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
   overflow: hidden;
+  animation: panel-in 0.28s var(--ease);
 }
 .room-panel-header {
   display: flex;
@@ -171,67 +188,79 @@ body {
   align-items: flex-start;
   flex: none;
   gap: 8px;
-  padding: 17px 16px 13px;
+  padding: 20px 18px 12px 20px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
-.room-panel-header h2 { margin: 0; font-size: 19px; line-height: 1.25; }
+.room-panel-header h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
 .room-panel-header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .room-panel-header strong { color: var(--green); }
-.building-panel .room-panel-header h2 { font-size: 23px; }
-.building-panel .room-panel-header p { margin-top: 7px; }
+.building-panel .room-panel-header h2 { font-size: 22px; }
+.building-panel .room-panel-header p { margin-top: 6px; }
 .close-button {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border: none;
-  border-radius: 8px;
+  border-radius: 50%;
   background: var(--surface-2);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s var(--ease);
 }
-.close-button:hover { background: var(--hover); color: var(--text); }
-.room-panel-empty { padding: 16px 14px; margin: 0; color: var(--muted); font-size: 14px; }
-.room-panel-note { margin: auto 0 0; padding: 10px 14px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
+.close-button:hover { background: var(--hover); color: var(--text); transform: rotate(90deg); }
+.room-panel-empty { padding: 20px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.room-panel-note { margin: auto 0 0; padding: 12px 20px 14px; font-size: 11px; line-height: 1.5; color: var(--muted); background: var(--surface-2); }
 
+/* 알약 모양 전환 버튼 (전체 / 빈 강의실만, 정렬) */
 .room-filters {
   display: flex;
-  gap: 6px;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--border);
+  gap: 2px;
+  width: fit-content;
+  margin: 0 20px 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 .room-filters button {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s, box-shadow 0.2s;
 }
-.room-filters button[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.room-filters button:hover { color: var(--text); }
+.room-filters button[aria-pressed='true'] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+:root[data-theme='dark'] .room-filters button[aria-pressed='true'] { background: var(--hover); }
 
-.room-list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
-.room-list > li { border-bottom: 1px solid var(--line-soft); }
+.room-list { flex: 1; min-height: 0; margin: 0; padding: 2px 10px 12px; list-style: none; overflow-y: auto; }
+.room-list > li { border-radius: var(--radius); transition: background-color 0.15s; }
+.room-list li:has(> .room-detail) { background: var(--surface-2); }
 .room-row {
   display: flex;
   color: var(--text);
   width: 100%;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border: none;
+  border-radius: var(--radius);
   background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.15s;
 }
 .room-row:hover { background: var(--surface-2); }
+.room-line:has(.room-row:hover) { background: var(--surface-2); border-radius: var(--radius); }
+.room-line .room-row:hover { background: none; }
 .room-name { font-weight: 600; font-size: 14px; min-width: 56px; }
 .room-status { font-size: 12px; }
 .room-list li.empty .room-name::before,
@@ -248,12 +277,14 @@ body {
 .room-list li.empty .room-status { color: var(--green); }
 .room-list li.busy .room-name::before { background: var(--red); }
 .room-list li.busy .room-status { color: var(--red); }
-.building-panel .room-row { min-height: 46px; padding-block: 8px; }
-.building-panel .room-name { font-size: 15px; font-weight: 700; }
-.building-panel .room-status { overflow-wrap: anywhere; }
-.building-panel li.empty .room-status { padding: 4px 7px; border-radius: 5px; background: var(--green-bg); font-weight: 600; }
+.building-panel .room-row { min-height: 48px; padding-block: 8px; }
+.building-panel .room-name { font-size: 15px; font-weight: 600; }
+.building-panel .room-status { overflow-wrap: anywhere; padding: 4px 10px; border-radius: var(--radius-sm); background: var(--surface-2); font-weight: 500; }
+.building-panel li.empty .room-status { background: var(--green-bg); }
+.building-panel li.busy .room-status { background: var(--red-bg); }
+.building-panel li.reserved .room-status { background: var(--orange-bg); }
 
-.room-detail { padding: 4px 14px 12px 30px; font-size: 13px; }
+.room-detail { padding: 2px 16px 14px 32px; font-size: 13px; animation: detail-in 0.22s var(--ease); }
 .room-detail h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
 .room-detail p { margin: 0; color: var(--muted); }
 .room-detail ul { margin: 0; padding: 0; list-style: none; }
@@ -268,16 +299,19 @@ body {
 
 .primary-button,
 .secondary-button {
-  padding: 7px 14px;
+  padding: 8px 16px;
   font: inherit;
   font-size: 14px;
-  border-radius: 7px;
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s var(--ease), opacity 0.15s;
 }
+.primary-button:active, .secondary-button:active { transform: scale(0.97); }
 .primary-button { border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.primary-button:hover { opacity: 0.88; }
 .primary-button:disabled { opacity: 0.6; cursor: default; }
-.secondary-button { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-.secondary-button:hover { background: var(--surface-2); }
+.secondary-button { border: 1px solid transparent; background: var(--surface-2); color: var(--text); }
+.secondary-button:hover { background: var(--hover); }
 
 /* 로그인·회원가입 창 */
 .dialog-backdrop {
@@ -288,17 +322,20 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.2s ease-out;
 }
 .dialog {
   width: min(380px, 100%);
   background: var(--surface);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
   overflow: hidden;
+  animation: panel-in 0.28s var(--ease);
 }
-.dialog-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 6px; }
-.dialog-header h2 { margin: 0; font-size: 18px; }
+.dialog-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 8px; }
+.dialog-header h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
 .tabs { display: flex; gap: 4px; padding: 0 18px; border-bottom: 1px solid var(--border); }
 .tabs button {
   flex: 1;
@@ -316,19 +353,20 @@ body {
 .form-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .form-field span { color: var(--muted); }
 .form-field input {
-  padding: 9px 11px;
+  padding: 10px 13px;
   font: inherit;
   font-size: 14px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
   outline: none;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
-.form-field input:focus { border-color: var(--primary); }
+.form-field input:focus { border-color: var(--border); background: var(--surface); box-shadow: 0 0 0 4px var(--hover); }
 .form-field input[aria-invalid='true'] { border-color: var(--red); }
 .field-error { color: var(--red); font-size: 12px; }
-.form-error { margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--red-bg); color: var(--red); font-size: 13px; }
+.form-error { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--red-bg); color: var(--red); font-size: 13px; }
 .auth-form .primary-button { padding: 10px; margin-top: 4px; }
 .dialog-note { margin: 0; padding: 10px 18px 14px; font-size: 11px; color: var(--muted); }
 
@@ -346,12 +384,14 @@ body {
   line-height: 1;
   color: var(--star-off);
   cursor: pointer;
+  transition: color 0.15s, transform 0.2s var(--ease);
 }
-.favorite-star:hover { color: var(--star); }
+.favorite-star:hover { color: var(--star); transform: scale(1.12); }
+.favorite-star:active { transform: scale(0.9); }
 .favorite-star.active { color: var(--star); }
 .favorite-star:disabled { opacity: 0.5; cursor: default; }
-.panel-error { margin: 0; padding: 8px 14px; background: var(--red-bg); color: var(--red); font-size: 13px; }
-.room-panel-hint { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--primary); background: var(--hover); border-top: 1px solid var(--border); }
+.panel-error { margin: 0 14px 8px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--red-bg); color: var(--red); font-size: 13px; }
+.room-panel-hint { margin: 0; padding: 10px 20px; font-size: 12px; color: var(--primary); background: var(--surface-2); }
 
 /* 헤더 닉네임 메뉴 */
 .auth-area { position: relative; }
@@ -388,12 +428,13 @@ body {
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
-  min-width: 200px;
+  min-width: 210px;
   padding: 6px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  transform-origin: top right;
+  animation: menu-in 0.18s var(--ease);
 }
 .user-menu-header {
   display: flex;
@@ -409,7 +450,7 @@ body {
   width: 100%;
   padding: 9px 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   font: inherit;
   font-size: 14px;
@@ -417,8 +458,8 @@ body {
   color: var(--text);
   cursor: pointer;
 }
-.user-menu button:hover { background: var(--hover); }
-.user-menu .user-menu-signout { color: var(--red); margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; }
+.user-menu button:hover { background: var(--surface-2); }
+.user-menu .user-menu-signout { color: var(--red); margin-top: 4px; }
 
 /* 비정기 사용 등록 */
 .room-list li.reserved .room-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: var(--orange); }
@@ -429,10 +470,11 @@ body {
 .reserve-button {
   margin-top: 10px;
   width: 100%;
-  padding: 8px;
+  padding: 9px;
   border: 1px dashed var(--orange);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--orange-bg-2);
+  transition: background-color 0.15s;
   color: var(--orange-deep);
   font: inherit;
   font-size: 13px;
@@ -444,18 +486,20 @@ body {
 .reservation-dialog { width: min(420px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
 .reservation-room { margin: 0; padding: 0 18px 4px; font-size: 14px; color: var(--primary); font-weight: 600; }
 .form-field select {
-  padding: 8px 10px;
+  padding: 9px 11px;
   font: inherit;
   font-size: 14px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--text);
+  cursor: pointer;
 }
+.form-field select:focus-visible { outline: none; border-color: var(--border); box-shadow: 0 0 0 4px var(--hover); }
 .form-field select:disabled { background: var(--hover); color: var(--muted); }
 .form-row { display: flex; gap: 10px; }
 .form-row .form-field { flex: 1; }
-.reservation-schedule { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 12px; }
+.reservation-schedule { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 12px; }
 .reservation-schedule strong { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; }
 .reservation-schedule p { margin: 0; color: var(--muted); }
 .reservation-schedule ul { margin: 0; padding: 0; list-style: none; }
@@ -464,20 +508,20 @@ body {
 .reservation-schedule .time { min-width: 86px; font-variant-numeric: tabular-nums; }
 
 .reservation-scroll { overflow-y: auto; flex: 1; min-height: 0; }
-.reservation-section { margin: 0; padding: 10px 14px 4px; font-size: 12px; color: var(--muted); }
-.reservation-list { margin: 0; padding: 0 10px 6px; list-style: none; }
-.reservation-item { padding: 10px 12px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
-.reservation-item.ended, .reservation-item.cancelled { background: var(--surface-2); color: var(--muted); }
+.reservation-section { margin: 0; padding: 12px 20px 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.reservation-list { margin: 0; padding: 0 12px 8px; list-style: none; }
+.reservation-item { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); font-size: 13px; }
+.reservation-item.ended, .reservation-item.cancelled { background: var(--surface-2); border-color: transparent; box-shadow: none; color: var(--muted); }
 .reservation-item.cancelled strong { text-decoration: line-through; }
 .reservation-item-head { display: flex; align-items: center; gap: 8px; }
 .reservation-item-meta { margin-top: 2px; color: var(--muted); font-size: 12px; }
-.reservation-badge { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--hover); color: var(--muted); }
+.reservation-badge { flex: none; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--hover); color: var(--muted); }
 .reservation-badge.upcoming { background: var(--hover); color: var(--primary); }
 .reservation-badge.active { background: var(--orange-bg); color: var(--orange); }
 .link-button { margin-top: 4px; padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: var(--primary); cursor: pointer; text-decoration: underline; }
 .reservation-actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
 .reservation-actions .secondary-button, .reservation-actions .danger-button { padding: 5px 10px; font-size: 12px; }
-.danger-button { padding: 7px 14px; font: inherit; border: 1px solid #c92a2a; border-radius: 7px; background: #c92a2a; color: #ffffff; cursor: pointer; }
+.danger-button { padding: 8px 16px; font: inherit; border: 1px solid #c92a2a; border-radius: 999px; background: #c92a2a; color: #ffffff; cursor: pointer; }
 
 /* 층별 묶음 */
 .room-group > .group-header {
@@ -485,24 +529,27 @@ body {
   align-items: center;
   gap: 6px;
   width: 100%;
-  padding: 7px 14px;
+  margin-top: 8px;
+  padding: 8px 12px;
   border: none;
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  background: none;
   font: inherit;
   font-size: 12px;
   color: var(--muted);
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.15s;
 }
-.room-group > .group-header:hover { background: var(--hover); }
-.group-caret { width: 12px; font-size: 11px; }
-.group-label { font-weight: 700; color: var(--text); }
+.room-group > .group-header:hover { background: var(--surface-2); }
+.group-caret { width: 12px; font-size: 11px; transition: transform 0.2s var(--ease); }
+.group-header[aria-expanded='false'] .group-caret { transform: rotate(-90deg); }
+.group-label { font-size: 13px; font-weight: 600; color: var(--text); }
 .group-count { margin-left: auto; }
 .group-count strong { color: var(--green); }
 .room-sublist { margin: 0; padding: 0; list-style: none; }
-.room-sublist > li { border-bottom: 1px solid var(--line-soft); }
-.room-sublist .room-group > .group-header { padding-left: 24px; background: var(--surface-2); }
+.room-sublist > li { border-radius: var(--radius); }
+.room-sublist .room-group > .group-header { padding-left: 20px; }
 .back-button { margin: 0 0 4px; padding: 0; border: none; background: none; font: inherit; font-size: 12px; color: var(--primary); cursor: pointer; }
 .back-button:hover { text-decoration: underline; }
 
@@ -510,28 +557,31 @@ body {
 .finder-button {
   margin-left: auto;
   min-height: 40px;
-  padding: 7px 13px;
-  border: 1px solid var(--border);
+  padding: 7px 16px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-2);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--text);
   cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s var(--ease);
 }
 .finder-button:hover { background: var(--hover); }
-.finder-button.active { border-color: var(--primary); background: var(--hover); color: var(--primary); font-weight: 600; }
+.finder-button:active { transform: scale(0.97); }
+.finder-button.active { background: var(--primary); color: var(--on-primary); }
 .finder-button + .auth-area { margin-left: 0; }
-.finder-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-.finder-form .form-field select { padding: 6px 8px; font-size: 13px; }
-.sort-buttons { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
-.sort-buttons button { flex: 1; padding: 6px 0; border: none; border-right: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
-.sort-buttons button:last-child { border-right: none; }
-.sort-buttons button[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.finder-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 14px; }
+.finder-form .form-field select { padding: 8px 10px; font-size: 13px; }
+.sort-buttons { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+.sort-buttons button { flex: 1; padding: 6px 0; border: none; border-radius: 999px; background: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; transition: background-color 0.2s var(--ease), color 0.2s, box-shadow 0.2s; }
+.sort-buttons button:hover { color: var(--text); }
+.sort-buttons button[aria-pressed='true'] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+:root[data-theme='dark'] .sort-buttons button[aria-pressed='true'] { background: var(--hover); }
 .sort-buttons button:disabled { cursor: progress; }
-.finder-count { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
+.finder-count { margin: 0 20px 4px; padding: 10px 0 8px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line-soft); }
 .finder-count strong { color: var(--green); font-size: 14px; }
 .finder-distance { font-style: normal; color: var(--muted); }
 .finder-more { padding: 10px; text-align: center; }
@@ -558,16 +608,33 @@ body {
   .header h1 { font-size: 18px; }
   .header .subtitle { display: none; }
   .map-area.has-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42%) minmax(0, 1fr); }
+  /* 작은 화면: 아래에서 올라온 시트처럼. 위쪽만 둥글게, 지도 쪽으로 그림자 */
   .room-panel {
+    position: relative;
+    z-index: 1;
+    margin: -18px 0 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    border: none;
-    border-top: 1px solid var(--border);
-    border-radius: 14px 14px 0 0;
-    animation: panel-enter 0.2s ease-out;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+    animation: sheet-in 0.3s var(--ease);
   }
+  /* 시트가 지도 아래쪽 18px을 덮으므로 지도 출처 표기를 그만큼 올림 */
+  .map-area.has-panel .maplibregl-ctrl-bottom-left,
+  .map-area.has-panel .maplibregl-ctrl-bottom-right { margin-bottom: 18px; }
   .room-panel > * { flex: none; }
-  .room-panel-header { position: sticky; top: 0; z-index: 1; padding-block: 12px; }
+  .room-panel-header { position: sticky; top: 0; z-index: 1; padding-block: 22px 12px; }
+  .room-panel-header::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 999px;
+    background: var(--border);
+  }
   .room-panel .room-list, .room-panel .reservation-scroll { flex: none; overflow: visible; }
   .room-panel .close-button { width: 44px; height: 44px; }
   .room-filters button { min-height: 36px; }
@@ -581,9 +648,28 @@ body {
   .search-box input { font-size: 16px; }
 }
 
-@keyframes panel-enter {
-  from { transform: translateY(10px); }
-  to { transform: translateY(0); }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-in {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-panel, .room-detail, .user-menu, .dialog, .dialog-backdrop { animation: none; }
 }
 
 /* ───────── 첫 화면 (JBNU 빈강) — 검정 바탕 + 흰 글자 ───────── */
