@@ -65,7 +65,8 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   'auth/email-already-in-use': '이미 가입된 이메일입니다. 로그인해 주세요.',
   'auth/weak-password': `비밀번호는 ${PASSWORD_MIN_LENGTH}자 이상이어야 합니다.`,
   'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.',
-  'auth/network-request-failed': '저장소에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  'auth/network-request-failed': '서버나 저장소에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+  'auth/too-many-requests': '시도가 너무 많아 잠시 막혔습니다. 잠시 후 다시 시도해 주세요.',
   'auth/unknown': '알 수 없는 오류가 났습니다. 다시 시도해 주세요.',
 };
 

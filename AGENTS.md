@@ -136,8 +136,8 @@
 | 메인 화면 지도 | **MapLibre GL + OpenFreeMap "liberty" 스타일** (무료, API 키 없음) | Leaflet+OSM은 캠퍼스 밖 글자 제거 불가, CARTO 타일은 이제 API 키 필요. 캠퍼스 경계는 OSM way 35424732(ODbL, 출처 표기 필요) → `src/data/campusBoundary.json`. 글자(symbol) 레이어마다 `within` 필터로 캠퍼스 안 글자만 표시 |
 | 메인 화면 구성 | 지도 위에서 2가지 모드: ① 지금 비어 있는 강의실 표시 ② 강의실·건물 클릭 → 비었는지 확인 | 사용자 아이디어 |
 | 지도 화면 디자인 | **지도 중심**. 건물 상세는 PC 오른쪽·휴대폰 아래에 배치 (2026-12-03 사용자 확인). 2026-12-10: 배치는 유지하고 "딱딱한 느낌"만 부드럽게(둥근 카드 패널, 알약 버튼, 옅은 그림자, 짧은 움직임) — 사이드바·지도 위 카드 시안은 채택 안 함. 같은 날 헤더 줄을 없애고 **지도 위에 떠 있는 둥근 바**(이름·건물 검색·빈 강의실 찾기·아바타)로 변경, 글꼴은 Pretendard → **Wanted Sans**(사용자 선택) | 사용자 피드백으로 지도 위 숫자 배지와 범례 제거. 빈 강의실 수는 건물 검색 결과와 상세에 표시. 상세에서 전체·빈 강의실만 선택. 첫 화면은 제목 모션을 유지하고 로그인 버튼을 바로 표시 |
-| Firebase 프로젝트 | **보류** | 사용자가 처음엔 로컬에서 실행·테스트하길 원함. 에뮬레이터도 쓰지 않기로 함(2026-12-03). 배포(JCloud) 전에 실제 프로젝트를 만들어 연결 |
-| 로그인 | **이메일·비밀번호, 가입 제한 없음**. 지금은 로컬 모드(`LocalAuthService`, localStorage) | 채점자 테스트 계정 전달이 쉬움. 오류 코드는 Firebase와 같은 이름(`auth/...`)이라 나중에 `FirebaseAuthService`로 바꿔 끼우면 됨 (`src/auth/index.ts` 한 줄) |
+| Firebase 프로젝트 | **`jbnu-cho`** (Spark 무료 요금제, 2026-12-10 사용자 생성). Authentication 이메일/비밀번호 사용, Firestore `(default)` 서울(asia-northeast3)·프로덕션 모드, 웹 앱 `web` 등록(호스팅 미사용) | 웹 설정값은 `.env`(git 제외)에만, 저장소엔 `.env.example`. 에뮬레이터는 쓰지 않음. 결제 계정·$300 크레딧은 만들지 않음 |
+| 로그인 | **이메일·비밀번호, 가입 제한 없음**. `.env`에 Firebase 설정이 있으면 `FirebaseAuthService`, 없으면 로컬 모드(`LocalAuthService`) — `src/auth/index.ts` `createAuthService` | 채점자 테스트 계정 전달이 쉬움. 닉네임은 Firebase 프로필 displayName. `.env`가 없는 CI에서는 로컬 모드로 테스트·빌드 |
 | 로그인 필수 기능 | 즐겨찾기·체크인·제보 등은 로그인 기능 완성 후 진행 | 사용자 지시 |
 | 서비스 이름·첫 화면 | **JBNU 빈강**. 검정 인트로의 제목 모션과 로그인 사이에 전북대 캠퍼스 섬을 띄움 (2026-12-03 사용자 결정) | 섬은 천천히 떠오르며 좌우로 조금씩 회전하고, 좌·우클릭 드래그로 각도를 바꿈. 렌더링 목표 60fps. 학교 로고·공식 표장 미사용, 비공식 학생 프로젝트 표시 |
 | 비로그인 사용자 | **로그인해야 강의실 기능 이용** (2026-12-03 사용자 결정) | 첫 화면은 캠퍼스 섬 둘러보기와 로그인·회원가입 제공 |
@@ -233,14 +233,21 @@
 | 2026-12-10 | 부드러운 디자인 | 로컬 Vite·테스트 사용자, PC·390×844, 낮·야간 모드 | 공대 7호관 검색·선택 → 105호 펼치기 → 낮 모드 전환 → 390px 확인 → 빈 강의실 찾기 | 배치·기능은 그대로, 패널이 둥근 카드로 뜨고 버튼·상태 표시가 둥글게 바뀜, 지도 출처 표기 안 가려짐 | 통과: 펼친 강의실 바탕색 처음엔 중첩 목록에서 안 보여 선택자 수정 후 확인. 390px에서 시트가 지도 출처 표기를 가려 출처를 18px 올림(출처 아래 끝 360px < 시트 370px). 가로 넘침 없음. 테스트 112개·빌드 통과 |
 | 2026-12-10 | 지도 위 떠 있는 바·글꼴 | 로컬 Vite·테스트 사용자, 1280×800·390×844 | 화면 위치 측정 → "공대" 검색 → 결과 선택 → 닉네임 메뉴 열기 | 헤더 줄 없이 지도가 화면 전체, 바가 패널·출처 표기와 겹치지 않음, Wanted Sans 적용 | 통과: PC 바 55~815px(지도 영역 가운데)·패널 위쪽 12px로 나란함, 메뉴 정상. 390px 바 10~380px, "찾기"로 줄어듦, 검색 목록 8개, 가로 넘침 없음. 처음엔 "비공식 학생 프로젝트" 표시가 좁은 화면에서 지도 출처와 겹쳐 출처 줄 안으로 옮김. 콘솔 오류 없음, 테스트 112개·빌드 통과. 미리보기 창 캡처가 잘려 화면 확인은 위치 수치로 함 |
 | 2026-12-10 | GitHub Actions | `ci/github-actions` 브랜치(main `66e51a7`에서 분기), 로컬에서 같은 명령으로 테스트 111개·빌드 통과 확인 | 워크플로 커밋 2개 push | 마지막 커밋에서 `npm ci` → 테스트 → 빌드 성공 | 통과: `3d2cab1` 성공(run 48442208681). 앞선 `aad9bb9` 실행은 같은 브랜치 새 push로 의도대로 취소됨 |
+| 2026-12-10 | 자동화 테스트·빌드 | `feature/firebase-auth` `51c7738` | `tsc -b`, `npm test`, `npm run build` | 가짜 Firebase API로 서비스 동작·오류 변환 검사, 설정 읽기 검사 통과 | 통과: 126개(새로 14개). 500 kB 청크 경고만 |
+| 2026-12-10 | 입력·처리 오류 | Firebase 모드 로컬 Vite, 로그아웃 상태 | 로그인 창에서 빈 칸으로 제출 | 칸마다 이유 안내, Firebase로 요청 안 감 | 통과: "이메일을 입력해 주세요." 등 표시, identitytoolkit 요청 0건. 첫 화면에서 Firebase 로그인 저장소(`firebaseLocalStorageDb`) 생성·콘솔 오류 없음 확인 |
+| 2026-12-10 | 정상 흐름 | Firebase 모드 로컬 Vite(사용자 Chrome) | 새 계정으로 회원가입 | 지도 화면으로 들어가고 Firebase 콘솔 Authentication 사용자 목록에 계정 생성 | 통과(사용자 확인): 콘솔 사용자 목록에 1명, 제공업체 이메일 |
+| 2026-12-10 | 데이터 유지 | 가입한 계정으로 로그인 상태 | 새로고침 / 로그아웃 후 같은 계정으로 재로그인 | 로그인·닉네임 유지 / 다시 들어가짐 | 통과(사용자 확인) |
+| 2026-12-10 | 입력·처리 오류 | 로그아웃 상태 | 틀린 비밀번호로 로그인 | "이메일 또는 비밀번호가 맞지 않습니다", 첫 화면 유지 | 통과(사용자 확인) |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: `main`에 PR #1~8(지도·시간표·강의실 패널·로그인·즐겨찾기·사용 등록·찾기·첫 화면 `c28284f`까지) 병합됨. `feature/landing`에는 그 뒤 커밋 3개(`00212a5` 지도 중심·캠퍼스 섬, `17f7692` 부드러운 디자인, `ca28bba` 떠 있는 바·Wanted Sans)가 push돼 있고 **새 PR 필요**. `ci/github-actions`(main에서 분기, `aad9bb9`·`3d2cab1`)도 push됨 — **이 PR을 먼저 병합**하면 이후 PR에 빌드·테스트 결과가 붙음. `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
+- 단계: `main`에 PR #1~8, #23(GitHub Actions), #24(지도 중심 화면·디자인) 병합됨. 지금 `feature/firebase-auth`(#19 Firebase 로그인) 작업 중 → PR 후 다음은 #20 Firestore·Rules. `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
+- Firebase 로그인(#19): `src/firebase.ts`(`.env` 읽기, 앱 하나 생성. 값 없으면 null), `src/auth/FirebaseAuthService.ts`(Firebase 함수를 `FirebaseAuthApi`로 감싸 받음 → 테스트는 가짜 API, `toAuthError`로 오류 코드 변환). 예전 로컬 모드 계정은 Firebase 모드에서 쓰이지 않음. **즐겨찾기·사용 등록은 아직 localStorage**(uid별) → #20에서 Firestore로
+- 주의: npm 11이 `@firebase/util`·`protobufjs` 설치 후 스크립트를 막는다는 경고를 띄움. 둘 다 이 앱엔 필요 없음(App Hosting 자동 설정용·버전 확인용)
 - GitHub Issue(2026-12-10 작성): 지난 작업 #9~#16은 PR #1~#8과 1:1로 연결해 닫음(본문에 "소급 작성" 명시, PR에도 관련 Issue 댓글). 열린 Issue: #17 GitHub Actions(`ci/github-actions`), #18 지도 중심 화면·디자인(`feature/landing`), #19 Firebase Auth, #20 Firestore·Rules, #21 JCloud 배포, #22 README·보고서·영상. 새 PR 본문에 `Closes #번호`를 넣어 병합 시 자동으로 닫히게 함
-- GitHub Actions: `.github/workflows/ci.yml`(ci 브랜치에만 있음, 병합 전). push·main 대상 PR마다 Node 24에서 `npm ci` → `npm test` → `npm run build`, dist를 Artifacts로 7일 보관
+- GitHub Actions: `.github/workflows/ci.yml`(main에 병합됨). push·main 대상 PR마다 Node 24에서 `npm ci` → `npm test` → `npm run build`, dist를 Artifacts로 7일 보관
 - 저장소: https://github.com/kotach-seong/last_chopro (공개, 기본 브랜치 main)
 - 코드: React 19 + TS + Vite 8 초기 구성, `src/CampusMap.tsx`(캠퍼스 지도). 실행: `npm install` → `npm run dev`
 - 주의: maplibre-gl v6은 워커 파일이 따로 있어 Vite에서 `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`을 `setWorkerUrl`로 지정해야 지도가 그려짐 (안 하면 흰 화면)
@@ -249,7 +256,7 @@
 - 메인 기능 첫 버전: 지도에서 건물 클릭(또는 검색) → 오른쪽 패널에 강의실 목록과 지금 상태(비어 있음 ~까지 / 수업 중 과목 ~까지), 강의실 클릭 → 오늘 시간표. `src/RoomPanel.tsx`는 PLAN 3단계라 일부러 계산과 화면을 한 컴포넌트에 둠(보고서 "적용 전" 예시)
 - 사용자 요청: 복잡한 모드 구성(토글·시간 선택·필터)은 일단 보류, 강의실 클릭 확인부터
 - 건물 데이터: OSM에서 받아 `src/data/campusBuildings.json`(way·relation, 이름 113개, 같은 이름은 합침)
-- 로그인: 로컬 모드. 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
+- 로그인: Firebase 모드(설정 없으면 로컬 모드). 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
 - 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
 - 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
 - 비정기 사용 등록: `src/reservations/` — 규칙(`rules.ts`, Chain), 상태(`states.ts`, State), 저장(`ReservationRepository.ts`), 서비스(`ReservationService.ts`, 화면은 이것만 부름), 화면(`ReservationDialog.tsx`, `MyReservationsPanel.tsx`). 빈 강의실 계산은 `getRoomStatus(room, now, extra)`에 그날 등록을 넣어 주황 "사용 중"으로 표시
@@ -262,7 +269,7 @@
 - 지도 중심 디자인: 지도에서 건물 외곽을 눌러 상세 열기. 사용자 피드백으로 지도 위 숫자 배지와 범례 제거. `src/App.tsx`에서 현재 시각과 사용 등록을 받아 `countEmptyRooms`로 건물별 개수를 집계하고, 검색 결과와 건물 상세는 같은 시각과 사용 등록을 사용함. `src/styles.css`에서 PC는 지도 옆, 720px 이하는 지도 아래에 패널 배치. `RoomPanel`에서 층별 구조와 함께 전체·빈 강의실만 전환. `Landing` 로그인·가입 버튼은 첫 화면에 즉시 표시. 현재 `feature/landing` 작업 폴더에 반영하고 로컬 브라우저로 검증함.
 - 부드러운 디자인(2026-12-10): `src/styles.css` 맨 위에 `--radius-sm/--radius/--radius-lg`, `--shadow-soft/--shadow-float`, `--ease` 변수. 패널은 PC에서 지도 옆 둥근 카드(여백 12px), 720px 이하에선 위가 둥근 시트(손잡이 표시, 지도 위로 18px 겹침). 전환 버튼은 알약 모양 세그먼트, 강의실 상태는 둥근 배지, 펼친 강의실은 회색 바탕. `prefers-reduced-motion`이면 새 움직임 끔
 - 지도 위 바(2026-12-10): `App.tsx`의 `.topbar`가 `.map-view` 안에 떠 있음(헤더 줄 없음). 검색창은 바 가운데, 확대·축소 버튼은 오른쪽 아래, "비공식 학생 프로젝트"는 지도 출처 표기 줄(`attributionControl.customAttribution`). 지도는 바에 가리지 않게 위쪽 여백(`topPadding`)을 더 둠. 480px 이하에선 "JBNU"·"빈 강의실" 글자를 숨김. 글꼴은 `index.html`의 Wanted Sans(jsDelivr, 나눠 받기)
-- 다음 할 일 (마감 12/15): PR 2개 병합(ci → landing) → **Firebase 연결**(사용자가 프로젝트 생성·웹 설정값 전달 필요, 12/11–12) → JCloud 배포(접속 정보 필요, 12/12–13) → README·보고서·시연 영상(12/14–15). 현장 제보·관리자 기능은 시간상 빼는 것을 추천함(사용자 확정 전)
+- 다음 할 일 (마감 12/15): #19 PR 병합 → **#20 Firestore 저장·Security Rules**(즐겨찾기·사용 등록 Repository 교체, 계정 A·B 권한 검증) → JCloud 배포(접속 정보 필요, 12/12–13) → README·보고서·시연 영상(12/14–15). 현장 제보·관리자 기능은 시간상 빼는 것을 추천함(사용자 확정 전)
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -287,7 +294,7 @@
   - 화면 → Facade → (외부 API Adapter + 캐싱 Proxy) / Repository(Abstract Factory로 Firestore·Local·InMemory 계열 선택)
   - 입력 검사는 Chain of Responsibility, 상태별 허용 동작은 State(soft delete), 로그인·데이터 변경 전파는 Observer + `useSyncExternalStore`, 정렬은 Strategy, 검색 조건은 Builder
   - Firebase 없이도 돌아가는 "로컬 모드"(localStorage 저장 + Rules와 같은 접근 규칙을 코드로 흉내) — 사용자가 로컬 실행·테스트를 원해서 추가했음
-- 환경: Node 24, npm 11, Java 26 설치됨 (Firestore 에뮬레이터 가능). Python은 없음. gh CLI 없음.
+- 환경: Node 24, npm 11, Java 26 설치됨 (Firestore 에뮬레이터 가능). Python은 없음. gh CLI 설치됨(2026-12-10).
 - 최신 패키지 기준: React 19, Vite 8, TypeScript 7, Vitest 5, firebase 13, firebase-tools 15
 
 ## 12. 진행 로그
@@ -317,3 +324,4 @@
 | 2026-12-10 | Claude Code | 헤더 줄을 지도 위에 떠 있는 둥근 바로 바꾸고(C안, 사용자 선택) 글꼴을 Wanted Sans로 변경. PC·390px 위치 검증, 테스트 112개·빌드 통과 |
 | 2026-12-10 | Claude Code | GitHub Actions(`ci/github-actions`) 추가·첫 실행 성공. 과제 안내문과 대조해 남은 일 정리: Firebase(Auth·Firestore·Rules) 전무, JCloud 배포, GitHub Issue 0개, README Firebase 설명, 보고서·영상·테스트 계정, 개인/팀 여부 미정 |
 | 2026-12-10 | Claude Code | gh CLI 설치(사용자 로그인) 후 GitHub Issue 14개 작성: 지난 작업 8개(#9~#16)는 PR #1~#8과 연결해 닫고, 남은 작업 6개(#17~#22)는 열어 둠 |
+| 2026-12-10 | Claude Code | PR #23(CI)·#24(지도 중심 화면) 작성·병합, #17·#18 자동으로 닫힘. 사용자가 Firebase 프로젝트 `jbnu-cho` 생성 → #19 Firebase 로그인 연결(`FirebaseAuthService`, `.env`·`.env.example`), 테스트 126개. 가입·새로고침·재로그인·틀린 비밀번호를 사용자가 Chrome에서 확인 |
