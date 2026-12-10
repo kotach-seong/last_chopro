@@ -9,3 +9,6 @@ coverage
 .claude/
 *.pdf
 data-raw/
+
+# 보고서 빌드 결과 (docs/report/build.mjs)
+docs/report/out/
