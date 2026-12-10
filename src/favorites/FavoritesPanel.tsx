@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isLocalMode } from '../auth';
 import { ROOM_BY_ID } from '../data/rooms';
 import { describeStatus, getRoomStatus, statusTone } from '../timetable/roomStatus';
 import { reservationBlocksByRoom, useReservations } from '../reservations';
@@ -73,7 +74,7 @@ export function FavoritesPanel({ onOpenRoom, onClose }: FavoritesPanelProps) {
           ))}
         </ul>
       )}
-      <p className="room-panel-note">로컬 모드: 즐겨찾기는 이 PC의 브라우저에만 저장됩니다.</p>
+      {isLocalMode && <p className="room-panel-note">로컬 모드: 즐겨찾기는 이 PC의 브라우저에만 저장됩니다.</p>}
     </aside>
   );
 }
