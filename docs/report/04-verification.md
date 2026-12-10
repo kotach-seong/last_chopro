@@ -49,6 +49,45 @@ it('여러 규칙에 걸리면 앞쪽 규칙의 이유 하나만 알려 준다',
 | 저장 상태 표시 | 즐겨찾기 | ☆ 누름 | 저장이 끝난 뒤에만 ★로 바뀜 | **통과** |
 | 화면 크기 | 390px·320px 폭 | 지도·검색·상세 | 지도 위, 패널 아래, 가로 넘침 없음 | **통과** |
 
+### 화면 캡처
+
+아래 화면은 2026-12-10(목) 11시경, 같은 코드를 **로컬 모드**(Firebase 대신 이 브라우저에 저장, `npx vite --mode screens`)로 띄워 테스트 계정 "시연학생"으로 찍었습니다. 화면과 규칙은 Firebase 모드와 같고, 로그인 창 아래의 "로컬 모드" 안내 문구만 다릅니다.
+
+<figure>
+<img src="img/01-landing.jpg" alt="첫 화면">
+<figcaption>그림 4-1. 첫 화면 (로그아웃 상태). 지도·데이터 없이 캠퍼스 섬, 지금 빈 강의실 수(283/557곳), 로그인·회원가입만 보인다.</figcaption>
+</figure>
+
+<figure>
+<img src="img/02-login-error.jpg" alt="로그인 입력 오류">
+<figcaption>그림 4-2. 입력 오류. 빈 칸으로 로그인하면 칸마다 이유를 표시하고 요청을 보내지 않는다.</figcaption>
+</figure>
+
+<figure>
+<img src="img/03-building.jpg" alt="건물 상세">
+<figcaption>그림 4-3. 건물 상세 (공과대학 7호관). 층별 묶음과 "7개 중 1개 비어 있음"(Composite), 강의실별 지금 상태, 110호 즐겨찾기 ★, 펼친 강의실의 오늘 시간표와 사용 등록 버튼.</figcaption>
+</figure>
+
+<figure>
+<img src="img/04-class-conflict.jpg" alt="정규 수업과 겹침 거절">
+<figcaption>그림 4-4. 서비스 규칙. 110호에 13:00~15:00를 등록하면 14:00~16:00 정규 수업과 겹쳐 거절되고(Chain of Responsibility의 ClassConflictRule), 겹친 수업이 빨갛게 표시된다. 끝을 14:00으로 바꾸면 등록된다.</figcaption>
+</figure>
+
+<figure>
+<img src="img/05-my-reservations.jpg" alt="내 사용 등록">
+<figcaption>그림 4-5. 내 사용 등록. 예정 상태에는 수정·취소 버튼이 보이고(State), 취소한 "알고리즘 스터디"는 지워지지 않고 "취소됨"으로 지난 기록에 남는다(soft delete).</figcaption>
+</figure>
+
+<figure>
+<img src="img/06-finder.jpg" alt="빈 강의실 찾기">
+<figcaption>그림 4-6. 빈 강의실 찾기. 기본 조건(오늘·지금·1시간 이상·전체 건물, Builder)으로 283곳, 오래 비는 순 정렬(Strategy).</figcaption>
+</figure>
+
+<figure class="narrow">
+<img src="img/07-mobile.jpg" alt="휴대폰 화면">
+<figcaption>그림 4-7. 휴대폰(390px). 지도 위·상세 아래 배치. 110호가 "비어 있음 · 13:00까지"로 바뀌어, 그림 4-4 뒤에 만든 13:00 사용 등록이 강의실 상태에 반영된 것을 보여 준다.</figcaption>
+</figure>
+
 **확인 중 발견하고 고친 문제** (실패를 숨기지 않고 기록)
 
 | 발견 | 원인 | 조치 |

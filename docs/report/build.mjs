@@ -27,6 +27,9 @@ const htmlBody = path.join(out, 'body.html');
 execFileSync('npx', ['-y', 'marked@15', '--gfm', '-i', mdFile, '-o', htmlBody], { stdio: 'inherit', shell: true });
 let body = fs.readFileSync(htmlBody, 'utf8');
 
+// 그림 경로: Markdown은 docs/report/ 기준, HTML은 out/ 안에 있음
+body = body.replaceAll('src="img/', 'src="../img/');
+
 // mermaid 코드 블록 → 그림 자리
 body = body.replace(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g, (_, code) => `<div class="mermaid">${code}</div>`);
 
@@ -83,6 +86,10 @@ const html = `<!DOCTYPE html>
   hr { border: 0; border-top: 1px dashed #ccc; margin: 7mm 0; }
   blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #999; color: #444; }
   a { color: #111; }
+  figure { margin: 5mm 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 105mm; border: 1px solid #ccc; border-radius: 3px; }
+  figure.narrow img { max-height: 150mm; }
+  figcaption { font-size: 8.6pt; color: #444; margin-top: 2mm; text-align: left; }
 </style>
 </head>
 <body>
