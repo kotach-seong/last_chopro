@@ -1,5 +1,7 @@
 # JBNU 빈강 — 전북대 빈 강의실 안내
 
+[![CI](https://github.com/kotach-seong/last_chopro/actions/workflows/ci.yml/badge.svg)](https://github.com/kotach-seong/last_chopro/actions/workflows/ci.yml)
+
 전북대학교 수강편람 시간표를 바탕으로 지금 비어 있는 강의실을 알려주는 웹서비스입니다. 학기 Term Project로 만드는 비공식 학생 프로젝트입니다.
 
 - 개발 계획: [docs/PLAN.md](docs/PLAN.md)
@@ -15,6 +17,14 @@ npm run dev      # 개발 서버 (http://localhost:5173)
 npm test         # 자동화 테스트
 npm run build    # 배포용 빌드 → dist/
 ```
+
+## 자동 빌드·테스트 (GitHub Actions)
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml)이 아래 경우에 자동으로 돕니다.
+
+- 어느 브랜치든 push할 때, `main`으로 가는 Pull Request를 만들거나 고칠 때 (Actions 탭에서 직접 실행도 가능)
+- Node.js 24에서 `npm ci` → `npm test` → `npm run build` 순서로 실행하고, 하나라도 실패하면 PR에 빨간 X가 표시됩니다.
+- 빌드 결과(`dist/`)는 실행 결과 화면의 Artifacts에 7일간 보관됩니다.
 
 ## 첫 화면과 로그인 (현재 로컬 모드)
 
