@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// JBNU 빈강 Firestore Security Rules
+//
+// 데이터                              읽기               만들기·고치기                 지우기
+// users/{uid}/favorites/{roomId}     본인만             본인만 (만들기만, 고치기 X)    본인만
+// reservations/{id}                  로그인한 사용자     ownerId가 본인인 것만          아무도 (soft delete)
+//
+// 화면에서 버튼을 숨기는 것과 별개로, 허용되지 않은 요청은 여기서(저장 단계) 거절됩니다.
+// 이 목록에 없는 경로는 모두 거절됩니다.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ── 즐겨찾기: 개인 설정이라 본인만 보고 바꿈 ──────────────────────────
+    match /users/{uid}/favorites/{roomId} {
+      allow read, delete: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['roomId', 'addedAt'])
+        && request.resource.data.roomId == roomId
+        && request.resource.data.addedAt is string;
+    }
+
+    // ── 비정기 사용 등록 ──────────────────────────────────────────────────
+    // 다른 사람에게도 "사용 중"으로 보여야 하므로 로그인한 사용자는 모두 읽을 수 있음
+    match /reservations/{id} {
+      allow read: if signedIn();
+
+      // 본인 이름(ownerId)으로만, 취소되지 않은 상태로 만들 수 있음
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.id == id
+        && !('cancelledAt' in request.resource.data)
+        && validReservation(request.resource.data);
+
+      // 본인 것만 고칠 수 있고, 주인·id·만든 시각은 바꿀 수 없음.
+      // 이미 취소된 등록은 다시 고칠 수 없음 (서비스 규칙: 취소됨 상태는 수정 불가)
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && !('cancelledAt' in resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validReservation(request.resource.data);
+
+      // 기록을 남기기 위해 지우지 않고 cancelledAt으로 취소 (soft delete)
+      allow delete: if false;
+    }
+
+    // 저장되는 사용 등록의 모양 (앱의 검사 규칙과 같은 범위)
+    // 시간은 30분 칸: 0 = 08:00, 32 = 24:00, 한 번에 최대 8칸(4시간)
+    function validReservation(d) {
+      return d.keys().hasOnly(['id', 'ownerId', 'ownerNickname', 'roomId', 'kind', 'title', 'date',
+                               'start', 'end', 'createdAt', 'updatedAt', 'cancelledAt'])
+        && d.keys().hasAll(['id', 'ownerId', 'ownerNickname', 'roomId', 'kind', 'title', 'date',
+                            'start', 'end', 'createdAt', 'updatedAt'])
+        && d.kind in ['club', 'lecture', 'study', 'etc']
+        && d.title is string && d.title.size() >= 2 && d.title.size() <= 30
+        && d.roomId is string && d.roomId.size() > 0
+        && d.ownerNickname is string
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.start is int && d.end is int
+        && d.start >= 0 && d.end <= 32 && d.start < d.end && d.end - d.start <= 8
+        && d.createdAt is string && d.updatedAt is string
+        && (!('cancelledAt' in d) || d.cancelledAt is string);
+    }
+  }
+}

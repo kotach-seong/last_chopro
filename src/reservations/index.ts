@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import { authService } from '../auth';
+import { backend } from '../appBackend';
 import { ROOM_BY_ID } from '../data/rooms';
 import type { ClassBlock } from '../timetable/roomStatus';
-import { LocalReservationRepository } from './ReservationRepository';
 import { ReservationService } from './ReservationService';
 import { toDateKey } from './time';
 import { RESERVATION_KINDS, type Reservation } from './types';
 
+/** 저장 위치(Firestore / 로컬)는 `src/backend.ts`가 정함 */
 export const reservationService = new ReservationService({
-  repository: new LocalReservationRepository(window.localStorage),
+  repository: backend.createReservationRepository(authService),
   auth: authService,
   findRoom: (roomId) => ROOM_BY_ID.get(roomId)?.room,
 });
