@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { authService } from './index';
+import { authService, isLocalMode } from './index';
 import { AuthError } from './types';
 import {
   authErrorMessage,
@@ -141,7 +141,7 @@ export function AuthDialog({ initialMode = 'signIn', onClose }: AuthDialogProps)
           </button>
         </form>
 
-        <p className="dialog-note">로컬 모드: 계정은 이 PC의 브라우저에만 저장됩니다.</p>
+        {isLocalMode && <p className="dialog-note">로컬 모드: 계정은 이 PC의 브라우저에만 저장됩니다.</p>}
       </div>
     </div>
   );

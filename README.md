@@ -24,8 +24,28 @@ npm run build    # 배포용 빌드 → dist/
 2. **Firestore Database**를 만듭니다 (위치 `asia-northeast3`, 프로덕션 모드).
 3. 프로젝트 설정 → 내 앱 → 웹 앱(`</>`)을 등록하고 `firebaseConfig` 값을 확인합니다.
 4. `.env.example`을 `.env`로 복사해 값을 채웁니다. `.env`는 git에 올라가지 않습니다.
+5. [`firestore.rules`](firestore.rules) 내용을 Firebase 콘솔 **Firestore → 규칙** 탭에 붙여 넣고 **게시**합니다. (firebase-tools가 있다면 `firebase deploy --only firestore:rules`)
 
-`.env`가 없거나 값이 비어 있으면 Firebase 없이 **로컬 모드**(이 브라우저에만 저장)로 실행됩니다. GitHub Actions는 이 모드로 테스트·빌드합니다.
+`.env`가 없거나 값이 비어 있으면 Firebase 없이 **로컬 모드**(이 브라우저에만 저장)로 실행됩니다. GitHub Actions는 이 모드로 테스트·빌드합니다. 어느 계열을 쓸지는 [`src/backend.ts`](src/backend.ts)의 공장(Abstract Factory)이 한 번에 정해서, 로그인과 데이터 저장 위치가 섞이지 않습니다.
+
+### Firebase 데이터 구조와 접근 권한
+
+| 데이터 | 경로 | 주요 필드 | 읽기 | 만들기·고치기 | 지우기 |
+|---|---|---|---|---|---|
+| 계정 | Firebase Authentication | uid, email, displayName(닉네임) | 본인 | 본인 | — |
+| 즐겨찾기 | `users/{uid}/favorites/{roomId}` | roomId, addedAt | 본인만 | 본인만 (만들기만) | 본인만 |
+| 사용 등록 | `reservations/{id}` | ownerId, ownerNickname, roomId, kind, title, date, start, end, createdAt, updatedAt, cancelledAt | 로그인한 사용자 모두 | `ownerId`가 본인인 것만, 취소된 등록은 고칠 수 없음 | 아무도 (취소는 `cancelledAt`으로 보관) |
+
+- 사용 등록은 다른 학생에게도 "사용 중"으로 보여야 해서 로그인한 사용자는 모두 읽을 수 있습니다. 비로그인 사용자는 어떤 데이터도 읽을 수 없습니다.
+- Rules는 값의 모양도 다시 검사합니다: 종류 4가지 중 하나, 제목 2~30자, 시간 08:00~24:00의 30분 칸, 한 번에 최대 4시간, 날짜 형식.
+- Rules로 막지 못해 앱에서만 검사하는 규칙: 정규 수업·다른 등록과 시간 겹침, 1인 예정 5건, 2주 앞까지, 즐겨찾기 20곳. 두 사람이 같은 시간을 거의 동시에 등록하면 둘 다 저장될 수 있습니다.
+
+**권한 점검**: 개발 서버(`npm run dev`)를 연 브라우저 콘솔에서 아래를 실행하면 화면을 거치지 않고 Firestore에 직접 요청해 허용·거절을 표로 보여 줍니다. 로그아웃 상태와, 다른 사람의 사용 등록이 있는 상태에서 다른 계정으로 로그인해 각각 실행합니다. (실행하면 "권한 점검용" 사용 등록이 하나 만들어졌다가 취소됩니다.)
+
+```js
+const { runPermissionCheck } = await import('/src/dev/permissionCheck.ts');
+console.table(await runPermissionCheck());
+```
 
 ## 자동 빌드·테스트 (GitHub Actions)
 
@@ -55,7 +75,7 @@ npm run build    # 배포용 빌드 → dist/
 - 헤더 오른쪽 닉네임을 누르면 메뉴가 열립니다. 메뉴의 **★ 내 강의실**에서 즐겨찾기한 강의실이 지금 비었는지 한 번에 보고, 누르면 그 건물의 강의실로 이동합니다.
 - 규칙: 로그인한 사용자만, 본인 목록만 바꿀 수 있음 / 시간표에 있는 강의실만 / 1인 최대 20곳 / 같은 강의실은 한 번만.
 - 저장이 끝난 뒤에만 별 색이 바뀝니다. 실패하면 별은 그대로이고 패널 위에 이유가 표시됩니다.
-- 로컬 모드에서는 localStorage `jbnu-classroom.favorites`에 `{ 사용자 uid: [{ roomId, addedAt }] }` 형태로 저장됩니다. Firebase로 바꿀 때는 `FavoriteRepository` 구현만 새로 만들어 `src/favorites/index.ts`에서 바꿔 끼웁니다.
+- 로컬 모드에서는 localStorage `jbnu-classroom.favorites`에 `{ 사용자 uid: [{ roomId, addedAt }] }` 형태로 저장됩니다. Firebase 모드에서는 Firestore `users/{uid}/favorites/{roomId}`에 저장합니다 (`FirestoreFavoriteRepository`). 규칙(`FavoriteService`)과 화면은 두 모드에서 같습니다.
 
 ## 빈 강의실 찾기
 
@@ -91,7 +111,7 @@ npm run build    # 배포용 빌드 → dist/
 
 **취소는 지우지 않고 '취소됨'으로 보관합니다(soft delete).** 다른 사람에게 강의실이 사용 중으로 보였던 정보이므로, 누가 언제 잡았다가 풀었는지 기록이 남아야 하기 때문입니다. 끝난 등록도 기록으로 남고, 시각이 지나면 자동으로 '종료'가 됩니다.
 
-로컬 모드에서는 localStorage `jbnu-classroom.reservations`에 저장합니다 (필드: `id, ownerId, ownerNickname, roomId, kind, title, date, start, end, createdAt, updatedAt, cancelledAt?`, 시각은 30분 칸 번호 0=08:00).
+Firebase 모드에서는 Firestore `reservations/{id}`, 로컬 모드에서는 localStorage `jbnu-classroom.reservations`에 저장합니다 (필드: `id, ownerId, ownerNickname, roomId, kind, title, date, start, end, createdAt, updatedAt, cancelledAt?`, 시각은 30분 칸 번호 0=08:00).
 
 ## 시간표 데이터 만들기
 

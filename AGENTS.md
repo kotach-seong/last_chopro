@@ -175,6 +175,8 @@
 | 8 | Strategy | 빈 강의실 정렬 | `src/finder/sortStrategies.ts` `SortStrategy` / `longestFreeFirst`, `byRoomName`, `nearestFirst(origin)`, `sortRooms`. 선택: `FinderPanel` `strategyFor` | 정렬 방법마다 비교 기준이 다르고 가까운 순은 기준 위치가 필요. 화면은 전략만 고르고 비교·거리 표시는 전략이 담당. 새 정렬 추가 시 화면·검색 코드 안 고침 |
 | 9 | Composite | 층별 묶음·개수 집계 | `src/timetable/roomTree.ts` `RoomNode` / `RoomLeaf`(강의실), `RoomGroup`(층·건물, `add`/`summary`/`leaves`), `buildRoomTree`, `floorOf`. 사용처: `RoomPanel` `renderGroup`/`renderRoom` | "몇 개 중 몇 개 비어 있음"을 건물·시간표 건물·층 어느 단계든 같은 summary()로. 자연과학대학처럼 단계가 하나 더 있는 건물도 화면은 깊이를 신경 쓰지 않고 재귀로 그림 |
 
+| 10 | Abstract Factory | 저장 계열 선택 (Firebase / 로컬) | `src/backend.ts` `Backend`(`createAuthService`/`createFavoriteRepository`/`createReservationRepository`) / `FirebaseBackend`, `LocalBackend`, `chooseBackend`. 앱 전체 하나: `src/appBackend.ts`. 사용처: `src/auth/index.ts`, `src/favorites/index.ts`, `src/reservations/index.ts` | 로그인·즐겨찾기·사용 등록 저장소가 서로 맞는 "계열"이어야 함(Firebase 로그인인데 즐겨찾기만 브라우저에 있으면 다른 PC에서 사라지고 Rules 보호도 못 받음). 각 index가 따로 고르지 않고 공장 하나만 고름. `.env` 없는 CI는 로컬 계열 |
+
 (Repository #4는 사용 등록에도 같은 방식으로 씀: `src/reservations/ReservationRepository.ts`, 삭제 메서드 없이 update로 soft delete)
 
 참고(패턴으로 세지 않음): 즐겨찾기 변경 알림도 Observer(#3)와 같은 방식(`FavoriteRepository.subscribe` → `useFavorites`). "지금 비었는지" 계산은 `RoomPanel`에서 `src/timetable/roomStatus.ts`로 분리 — 적용 전 모습은 커밋 fe539da의 `RoomPanel.tsx`
@@ -238,13 +240,21 @@
 | 2026-12-10 | 정상 흐름 | Firebase 모드 로컬 Vite(사용자 Chrome) | 새 계정으로 회원가입 | 지도 화면으로 들어가고 Firebase 콘솔 Authentication 사용자 목록에 계정 생성 | 통과(사용자 확인): 콘솔 사용자 목록에 1명, 제공업체 이메일 |
 | 2026-12-10 | 데이터 유지 | 가입한 계정으로 로그인 상태 | 새로고침 / 로그아웃 후 같은 계정으로 재로그인 | 로그인·닉네임 유지 / 다시 들어가짐 | 통과(사용자 확인) |
 | 2026-12-10 | 입력·처리 오류 | 로그아웃 상태 | 틀린 비밀번호로 로그인 | "이메일 또는 비밀번호가 맞지 않습니다", 첫 화면 유지 | 통과(사용자 확인) |
+| 2026-12-10 | 자동화 테스트·빌드 | `feature/firestore` `0d552b7` | `tsc -b`, `npm test`, `npm run build` | 실시간 구독(LiveList)·문서 검사·공장 선택·쓰기 시간 제한 테스트 통과 | 통과: 143개(새로 17개) |
+| 2026-12-10 | 비로그인 접근 | `firestore.rules` 콘솔 게시 후, 로그아웃 상태 | 권한 점검 스크립트(`src/dev/permissionCheck.ts`)로 Firestore에 직접 요청 | 사용 등록 읽기·남의 즐겨찾기 읽기·사용 등록 만들기 모두 거절 | 통과: 3개 모두 `permission-denied` |
+| 2026-12-10 | 정상 흐름·데이터 유지 | 계정 A(사용자 Chrome) | 즐겨찾기 2곳·사용 등록 1건 → 새로고침·재로그인 | 화면과 Firestore에 저장, 유지 | 통과(사용자 확인). B 화면에서 A의 등록이 "사용 중"으로 보이고 A의 즐겨찾기는 안 보임 |
+| 2026-12-10 | 다른 사용자 접근 | 계정 B(미리보기 창), A의 진행 중이 아닌 사용 등록 1건 존재 | 점검 스크립트로 A의 등록 제목 바꾸기·취소·삭제, A의 즐겨찾기 읽기·추가, A 이름으로 등록 만들기 | 모두 거절, A의 등록 그대로 | 통과: 6개 모두 `permission-denied`, 거절 후 A 등록 제목·상태 그대로. 허용(목록 읽기·내 즐겨찾기 읽기)도 확인. 처음엔 A로 로그인된 채 돌려 "다른 사람 등록 없음"으로 건너뜀 → B로 다시 실행 |
+| 2026-12-10 | 서비스 규칙(저장 단계) | 계정 B | 점검 스크립트: 4시간 넘는 등록 만들기 / 내 등록 만들기 → 취소 → 다시 고치기 / 지우기 | 4시간 초과 거절, 만들기·취소 허용, 취소된 등록 수정 거절, 삭제 거절(soft delete) | 통과: 기대와 모두 일치. 점검용 등록("권한 점검용")은 취소된 채 B의 지난 기록에 남음 |
+| 2026-12-10 | 화면 문구 | Firebase 모드, 계정 B | 로그인 창·★ 내 강의실 확인 | "로컬 모드: …이 PC의 브라우저에만" 문구가 안 보임 | 처음엔 실패: Firebase 모드인데 문구가 그대로였음 → `isLocalMode`일 때만 보이게 고친 뒤 통과 |
 
 ---
 
 ## 11. 현재 상태
 
-- 단계: `main`에 PR #1~8, #23(GitHub Actions), #24(지도 중심 화면·디자인) 병합됨. 지금 `feature/firebase-auth`(#19 Firebase 로그인) 작업 중 → PR 후 다음은 #20 Firestore·Rules. `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
-- Firebase 로그인(#19): `src/firebase.ts`(`.env` 읽기, 앱 하나 생성. 값 없으면 null), `src/auth/FirebaseAuthService.ts`(Firebase 함수를 `FirebaseAuthApi`로 감싸 받음 → 테스트는 가짜 API, `toAuthError`로 오류 코드 변환). 예전 로컬 모드 계정은 Firebase 모드에서 쓰이지 않음. **즐겨찾기·사용 등록은 아직 localStorage**(uid별) → #20에서 Firestore로
+- 단계: `main`에 PR #1~8, #23(GitHub Actions), #24(지도 중심 화면·디자인), #25(Firebase 로그인) 병합됨. 지금 `feature/firestore`(#20 Firestore·Rules) PR 단계 → 다음은 #21 JCloud 배포. `work/`의 디자인 시안 HTML은 커밋하지 않음. 단계 목록은 `docs/PLAN.md`
+- Firebase 로그인(#19): `src/firebase.ts`(`.env` 읽기, 앱 하나 생성. 값 없으면 null), `src/auth/FirebaseAuthService.ts`(Firebase 함수를 `FirebaseAuthApi`로 감싸 받음 → 테스트는 가짜 API, `toAuthError`로 오류 코드 변환). 예전 로컬 모드 계정은 Firebase 모드에서 쓰이지 않음
+- Firestore(#20): 즐겨찾기 `users/{uid}/favorites/{roomId}` = {roomId, addedAt}, 사용 등록 `reservations/{id}` = Reservation 전체(문서 id = 등록 id). `src/firestoreLive.ts` `LiveList`가 로그인한 동안만 onSnapshot 구독(로그아웃·계정 변경 시 끊고 비움, 거절 시 빈 목록+error). 쓰기는 `withTimeout` 10초. `firestore.rules`는 저장소에 있고 **콘솔 규칙 탭에 붙여 넣어 게시**(2026-12-10 사용자 게시). firebase-tools는 설치 안 함(`firebase.json`·`.firebaserc`는 있어 나중에 `firebase deploy --only firestore:rules` 가능). Rules로 못 막는 것: 시간 겹침·1인 5건·즐겨찾기 20곳·지난 시간(앱의 Chain 검사만), 동시에 같은 시간을 등록하면 둘 다 들어갈 수 있음
+- 권한 점검: 개발 서버 브라우저 콘솔에서 `const { runPermissionCheck } = await import('/src/dev/permissionCheck.ts'); console.table(await runPermissionCheck())`. 로그아웃 상태 3개, 로그인 상태 14개 점검. 실행하면 "권한 점검용" 등록이 하나 생겼다가 취소됨. 다른 사람의 취소 안 된 등록이 있어야 다른 사용자 점검이 돎
 - 주의: npm 11이 `@firebase/util`·`protobufjs` 설치 후 스크립트를 막는다는 경고를 띄움. 둘 다 이 앱엔 필요 없음(App Hosting 자동 설정용·버전 확인용)
 - GitHub Issue(2026-12-10 작성): 지난 작업 #9~#16은 PR #1~#8과 1:1로 연결해 닫음(본문에 "소급 작성" 명시, PR에도 관련 Issue 댓글). 열린 Issue: #17 GitHub Actions(`ci/github-actions`), #18 지도 중심 화면·디자인(`feature/landing`), #19 Firebase Auth, #20 Firestore·Rules, #21 JCloud 배포, #22 README·보고서·영상. 새 PR 본문에 `Closes #번호`를 넣어 병합 시 자동으로 닫히게 함
 - GitHub Actions: `.github/workflows/ci.yml`(main에 병합됨). push·main 대상 PR마다 Node 24에서 `npm ci` → `npm test` → `npm run build`, dist를 Artifacts로 7일 보관
@@ -256,20 +266,20 @@
 - 메인 기능 첫 버전: 지도에서 건물 클릭(또는 검색) → 오른쪽 패널에 강의실 목록과 지금 상태(비어 있음 ~까지 / 수업 중 과목 ~까지), 강의실 클릭 → 오늘 시간표. `src/RoomPanel.tsx`는 PLAN 3단계라 일부러 계산과 화면을 한 컴포넌트에 둠(보고서 "적용 전" 예시)
 - 사용자 요청: 복잡한 모드 구성(토글·시간 선택·필터)은 일단 보류, 강의실 클릭 확인부터
 - 건물 데이터: OSM에서 받아 `src/data/campusBuildings.json`(way·relation, 이름 113개, 같은 이름은 합침)
-- 로그인: Firebase 모드(설정 없으면 로컬 모드). 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시)
-- 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
+- 로그인: Firebase 모드(설정 없으면 로컬 모드). 헤더 오른쪽 로그인 버튼 → 로그인/회원가입 창(`src/auth/AuthDialog.tsx`), 로그인 후 닉네임 버튼 → 누르면 아래로 메뉴(이메일, ★ 내 강의실, 로그아웃. 바깥 클릭·Esc로 닫힘, `src/auth/AuthArea.tsx` `menuItems`로 항목 추가). 로컬 모드 계정은 브라우저 localStorage(`jbnu-classroom.accounts`, 비밀번호는 salt+SHA-256 해시). "로컬 모드" 안내 문구는 `isLocalMode`일 때만
+- 즐겨찾기: 건물 패널 강의실 줄 오른쪽 ☆(로그인 시에만) → 누르면 노란 ★. 닉네임 메뉴의 "★ 내 강의실" 패널에서 모아 보기·이동. 규칙은 `src/favorites/FavoriteService.ts`(로그인 필요, 시간표에 있는 강의실만, 최대 20곳), 저장은 Firebase 모드면 `FirestoreFavoriteRepository`, 로컬 모드면 `LocalFavoriteRepository`(localStorage `jbnu-classroom.favorites`)
 - 주의: 최근 Chrome은 `scrollIntoView`가 Promise를 돌려줌 → `useEffect(() => el.scrollIntoView())`처럼 쓰면 앱이 죽음. 중괄호로 감쌀 것
 - 비정기 사용 등록: `src/reservations/` — 규칙(`rules.ts`, Chain), 상태(`states.ts`, State), 저장(`ReservationRepository.ts`), 서비스(`ReservationService.ts`, 화면은 이것만 부름), 화면(`ReservationDialog.tsx`, `MyReservationsPanel.tsx`). 빈 강의실 계산은 `getRoomStatus(room, now, extra)`에 그날 등록을 넣어 주황 "사용 중"으로 표시
 - 빈 강의실 찾기: 헤더 "🔍 빈 강의실 찾기" → `src/finder/FinderPanel.tsx`. 조건은 App이 들고 있어 건물 패널에 갔다 "← 찾기 결과"로 돌아와도 유지. 빈 시간 계산은 `src/timetable/availability.ts`
 - 층별 보기: `RoomPanel`이 `buildRoomTree`로 층(필요하면 시간표 건물)별로 묶어 접기·펼치기
-- 패턴 현황: **9종** (Adapter, Template Method, Observer, Repository, State, Chain of Responsibility, Builder, Strategy, Composite) — 8종 요건 충족
+- 패턴 현황: **10종** (Adapter, Template Method, Observer, Repository, State, Chain of Responsibility, Builder, Strategy, Composite, Abstract Factory) — 8종 요건 충족
 - 첫 화면: `src/Landing.tsx`. `App`이 로그인 상태로 나눔(확인 중 → 빈 화면, 로그아웃 → 첫 화면, 로그인 → `MainApp` 지도 화면). 제목 내려오는 모션과 수강편람 기준 빈 강의실 집계, 로그인·가입을 표시. 중앙의 `src/CampusIsland.tsx`는 실제 경계와 건물 위치를 `src/campusIslandScene.ts`에서 섬 모형으로 투영. 건물 높이는 면적 기반으로 추정. CSS로 떠다니는 움직임, 대기 중 ±7.5° 자동 회전, 좌·우클릭·터치 드래그와 방향키 지원. WebGL 정점 버퍼와 `requestAnimationFrame`으로 60fps 목표, WebGL 미지원 시 Canvas. `prefers-reduced-motion`이면 자동 움직임을 끔. 글꼴은 Pretendard(CDN)
 - 색감: **검정·흰색** (2026-12-03 사용자 요청). 첫 화면은 검정 바탕 + 흰 글자, 배경 격자는 가운데만 보이고 4칸마다 + 표시·몇 칸이 깜빡임(`.landing-grid`, `.landing-cell`). 지도 화면 색은 모두 CSS 변수(`src/styles.css` 맨 위 `:root` / `:root[data-theme='dark']`). 낮·야간 모드는 `src/theme.ts`(localStorage `jbnu-classroom.theme`, 없으면 OS 설정, `<html data-theme>`, `useTheme`), 메뉴 항목은 `App`의 AuthArea `menuItems`. 지도는 `--map-filter`(낮 grayscale, 야간 grayscale+invert), 선택 건물은 낮엔 검정·야간엔 흰색으로 보임. 상태 색(초록 비어 있음·빨강 수업 중·주황 사용 중)과 노란 ★은 의미가 있어 유지
 - 주의: 브라우저 창(미리보기 창)이 숨겨져 있으면 CSS 애니메이션이 멈춰 첫 화면 글자가 투명한 채로 보임 — 버그 아님
 - 지도 중심 디자인: 지도에서 건물 외곽을 눌러 상세 열기. 사용자 피드백으로 지도 위 숫자 배지와 범례 제거. `src/App.tsx`에서 현재 시각과 사용 등록을 받아 `countEmptyRooms`로 건물별 개수를 집계하고, 검색 결과와 건물 상세는 같은 시각과 사용 등록을 사용함. `src/styles.css`에서 PC는 지도 옆, 720px 이하는 지도 아래에 패널 배치. `RoomPanel`에서 층별 구조와 함께 전체·빈 강의실만 전환. `Landing` 로그인·가입 버튼은 첫 화면에 즉시 표시. 현재 `feature/landing` 작업 폴더에 반영하고 로컬 브라우저로 검증함.
 - 부드러운 디자인(2026-12-10): `src/styles.css` 맨 위에 `--radius-sm/--radius/--radius-lg`, `--shadow-soft/--shadow-float`, `--ease` 변수. 패널은 PC에서 지도 옆 둥근 카드(여백 12px), 720px 이하에선 위가 둥근 시트(손잡이 표시, 지도 위로 18px 겹침). 전환 버튼은 알약 모양 세그먼트, 강의실 상태는 둥근 배지, 펼친 강의실은 회색 바탕. `prefers-reduced-motion`이면 새 움직임 끔
 - 지도 위 바(2026-12-10): `App.tsx`의 `.topbar`가 `.map-view` 안에 떠 있음(헤더 줄 없음). 검색창은 바 가운데, 확대·축소 버튼은 오른쪽 아래, "비공식 학생 프로젝트"는 지도 출처 표기 줄(`attributionControl.customAttribution`). 지도는 바에 가리지 않게 위쪽 여백(`topPadding`)을 더 둠. 480px 이하에선 "JBNU"·"빈 강의실" 글자를 숨김. 글꼴은 `index.html`의 Wanted Sans(jsDelivr, 나눠 받기)
-- 다음 할 일 (마감 12/15): #19 PR 병합 → **#20 Firestore 저장·Security Rules**(즐겨찾기·사용 등록 Repository 교체, 계정 A·B 권한 검증) → JCloud 배포(접속 정보 필요, 12/12–13) → README·보고서·시연 영상(12/14–15). 현장 제보·관리자 기능은 시간상 빼는 것을 추천함(사용자 확정 전)
+- 다음 할 일 (마감 12/15): #20 PR 병합 → **#21 JCloud 배포**(사용자가 인스턴스 접속 정보 전달 필요, Firebase Auth 승인된 도메인에 JCloud 주소 추가)(접속 정보 필요, 12/12–13) → README·보고서·시연 영상(12/14–15). 현장 제보·관리자 기능은 시간상 빼는 것을 추천함(사용자 확정 전)
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -325,3 +335,4 @@
 | 2026-12-10 | Claude Code | GitHub Actions(`ci/github-actions`) 추가·첫 실행 성공. 과제 안내문과 대조해 남은 일 정리: Firebase(Auth·Firestore·Rules) 전무, JCloud 배포, GitHub Issue 0개, README Firebase 설명, 보고서·영상·테스트 계정, 개인/팀 여부 미정 |
 | 2026-12-10 | Claude Code | gh CLI 설치(사용자 로그인) 후 GitHub Issue 14개 작성: 지난 작업 8개(#9~#16)는 PR #1~#8과 연결해 닫고, 남은 작업 6개(#17~#22)는 열어 둠 |
 | 2026-12-10 | Claude Code | PR #23(CI)·#24(지도 중심 화면) 작성·병합, #17·#18 자동으로 닫힘. 사용자가 Firebase 프로젝트 `jbnu-cho` 생성 → #19 Firebase 로그인 연결(`FirebaseAuthService`, `.env`·`.env.example`), 테스트 126개. 가입·새로고침·재로그인·틀린 비밀번호를 사용자가 Chrome에서 확인 |
+| 2026-12-10 | Claude Code | #20: 즐겨찾기·사용 등록을 Firestore로(Repository 구현 교체), Abstract Factory(`src/backend.ts`)로 저장 계열 선택(패턴 10종), `firestore.rules` 작성(사용자 콘솔 게시), 권한 점검 스크립트로 비로그인 3개·계정 B 14개 점검 모두 통과. Firebase 모드에서 "로컬 모드" 문구가 보이던 문제 수정. 테스트 143개 |
