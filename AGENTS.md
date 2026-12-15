@@ -248,6 +248,9 @@
 | 2026-12-10 | 화면 문구 | Firebase 모드, 계정 B | 로그인 창·★ 내 강의실 확인 | "로컬 모드: …이 PC의 브라우저에만" 문구가 안 보임 | 처음엔 실패: Firebase 모드인데 문구가 그대로였음 → `isLocalMode`일 때만 보이게 고친 뒤 통과 |
 | 2026-12-10 | 배포 | JCloud 인스턴스에 nginx 설치, `deploy/deploy.sh`로 배포 | 외부에서 `curl`과 미리보기 창으로 http://s.jedutools.io:23095 접속 | 첫 화면, 없는 경로도 200, assets 캐시·gzip, 콘솔 오류 없음, Firebase 설정 포함 | 통과. 그런데 http라 보안 컨텍스트가 아니어서 `crypto.randomUUID`·`crypto.subtle`이 없음을 발견 → 사용 등록 id 생성이 실패할 상황이라 `src/randomId.ts`(getRandomValues)로 바꾸고 재배포 (테스트 146개) |
 | 2026-12-10 | 외부 접속·정상 흐름·데이터 유지 | 배포 주소, 승인된 도메인에 `s.jedutools.io` 추가 후, 사용자 브라우저 | 로그인 → ☆ → 내일 사용 등록 → 새로고침 → 로그아웃 | 모두 동작, 새로고침 후 유지 | 통과(사용자 확인) |
+| 2026-12-15 | 제출 전 상태 확인 | `docs/submission` `29c00d7`, GitHub와 JCloud 공개 주소 | 제출 PR·Issue #22·main의 최신 Actions와 JCloud HTTP 응답 조회 | 배포에 접속할 수 있고 제출 단계의 남은 항목을 확인 | JCloud HTTP 200, main `bc5b596` Actions 성공. Issue #22 열려 있고 `docs/submission` PR은 아직 없음. PDF 초안과 시연 대본 존재 |
+| 2026-12-15 | 보고서 PDF 검증 | `docs/submission`, 구현 기준 main `bc5b596` | 초안 31쪽 렌더링 → 구조도 렌더링 수정 → 재생성한 35쪽을 PNG로 확인 → `npm test` | 구조도 15개·화면 캡처 7장·페이지 번호가 보이고 테스트 수치가 일치 | 통과: 초안은 Mermaid SVG ID 중복으로 일부 구조도가 비어 있었음. 고유 ID와 SVG 그림 포함 방식으로 수정한 뒤 모두 표시. 테스트 146개 통과, 표지 이름·학번 입력 대기 |
+| 2026-12-15 | 제출용 PDF 확정 | 검토본 35쪽, 사용자 제공 표지 정보 | 이름·학번·작성일 반영 → 35쪽 재렌더링 → 검토본과 비교 | 표지 3개 항목이 정확하며 본문 34쪽 그대로 | 통과: 작성일 2026-12-14, 표지만 픽셀이 달라지고 본문 34쪽의 렌더링과 텍스트 일치. `docs/report/out/report.pdf` 확정 |
 
 ---
 
@@ -283,6 +286,8 @@
 - 지도 위 바(2026-12-10): `App.tsx`의 `.topbar`가 `.map-view` 안에 떠 있음(헤더 줄 없음). 검색창은 바 가운데, 확대·축소 버튼은 오른쪽 아래, "비공식 학생 프로젝트"는 지도 출처 표기 줄(`attributionControl.customAttribution`). 지도는 바에 가리지 않게 위쪽 여백(`topPadding`)을 더 둠. 480px 이하에선 "JBNU"·"빈 강의실" 글자를 숨김. 글꼴은 `index.html`의 Wanted Sans(jsDelivr, 나눠 받기)
 - 다음 할 일 (마감 12/15): #21 PR #27로 병합됨 → **#22** (브랜치 `docs/submission`): 보고서 PDF(5개 장, 패턴 10종 구조도·전후 비교), 채점용 테스트 계정 2개·시연 데이터(계정 정보는 LMS에만), 1~3분 시연 영상, 최종 커밋 SHA. 개인 과제로 확정. README는 과제 요건에 맞춰 정리됨(`524f550`). **보고서 초안**: `docs/report/01~05-*.md`(Markdown, mermaid 그림 15개) → `node docs/report/build.mjs`로 `docs/report/out/report.pdf`(git 제외, 31쪽). 4.2에 화면 캡처 7장(`docs/report/img/`, 로컬 모드 테스트 계정으로 촬영: `.env.screens.local`(git 제외)에 Firebase 값을 비우고 `npx vite --mode screens`). 표지 이름·학번은 `REPORT_NAME`·`REPORT_STUDENT_ID` 환경 변수로만 넣음(공개 저장소). marked는 npx로, 그림은 mermaid CDN, PDF는 Edge headless 현장 제보·관리자 기능은 하지 않는 쪽으로 진행 중(사용자 확정 전)
 - 배포 갱신: 코드 바꾼 뒤 `main`에서 `JCLOUD_KEY=<키 경로> JCLOUD_PORT=13095 bash deploy/deploy.sh` (Git Bash). `.env` 필요
+- 12/15 제출 점검: JCloud 공개 주소 HTTP 200, main `bc5b596` 최신 Actions 성공. `docs/submission` 브랜치에 PDF 초안 소스와 `docs/demo-script.md` 대본이 있고 Issue #22는 열려 있음. 남은 일은 PDF 표지·내용 최종 확인, 채점용 로그인 확인과 시연 영상 촬영·링크, 제출 PR 병합 후 SHA와 함께 LMS 제출.
+- 12/15 제출 준비: 채점용 계정·시연 영상 단계 완료(사용자 확인). 제출용 보고서 `docs/report/out/report.pdf` 35쪽 확정. 표지에 사용자 제공 이름·학번, 작성일 2026-12-14를 반영했고 구조도 15개·화면 캡처 7장 확인. PDF는 Git 제외. 표지의 `bc5b596`은 구현 기준이며 LMS 제출 SHA는 제출 PR 병합 뒤 확인.
 
 ### 수강편람 시간표 PDF 분석 결과 (2026-12-03)
 - 첨부: `2026년도 2학기 수업시간표_(전공).pdf` (3.8MB, 309쪽), `_(교양).pdf` (1.3MB, 86쪽), `_(교직, 군사학).pdf`, 국문 수강편람 전체본(19.5MB, 미다운로드)
@@ -342,3 +347,6 @@
 | 2026-12-10 | Claude Code | #21: 사용자가 만든 JCloud 인스턴스에 nginx 설치, `deploy/nginx.conf`·`deploy/deploy.sh` 작성, http://s.jedutools.io:23095 배포. http에서 `crypto.randomUUID`가 없어 사용 등록이 실패할 문제를 배포 직후 발견·수정(`randomId`). 승인된 도메인 추가(사용자), 배포 주소에서 로그인~저장 확인(사용자). README를 과제 요건에 맞춰 전면 정리 |
 | 2026-12-10 | Claude Code | 개인 과제로 확정(사용자). #22: 보고서 초안 5개 장 작성(패턴 10종 구조도·코드·전후 비교, 검증 결과·권한 점검 17개, 개발 과정·AI 활용 구분), PDF 빌드 스크립트 |
 | 2026-12-10 | Claude Code | 보고서에 화면 캡처 7장 추가(첫 화면, 로그인 입력 오류, 건물 상세, 수업 겹침 거절, 내 사용 등록·취소됨, 빈 강의실 찾기, 휴대폰). 로컬 모드 테스트 데이터는 촬영 후 지움 |
+| 2026-12-15 | Codex | 마감일 제출 현황 확인. JCloud HTTP 200, main Actions 성공, `docs/submission`에 보고서 초안과 시연 대본 있음. Issue #22 열림·제출 PR 미생성 확인 |
+| 2026-12-15 | Codex | 사용자에게 채점용 계정·시연 영상 단계 완료 확인. 보고서에서 비어 있던 구조도 원인(Mermaid SVG ID 중복)을 수정하고 35쪽 전체, 구조도 15개·캡처 7장·테스트 146개를 검증. 표지에 넣을 이름·학번 확인 중 |
+| 2026-12-15 | Codex | 사용자 제공 이름·학번과 작성일 2026-12-14를 표지에 반영. 표지 외 34쪽의 렌더와 텍스트가 검토본과 일치함을 확인하고 Git에서 제외된 제출용 PDF 확정 |

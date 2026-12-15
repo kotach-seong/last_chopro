@@ -353,7 +353,7 @@ async cancel(id: string) {
 **선택 이유와 다른 방법과의 차이**. 한 함수에 if 문 6개를 나열하면 규칙 추가·순서 변경 때마다 그 함수를 고쳐야 하고, 규칙별 테스트가 어렵습니다. 배열을 돌며 검사하는 방법도 가능하지만, Chain은 각 규칙이 다음 규칙을 넘겨받는 구조라 "걸리면 멈춤"이 구조에 들어 있고, 수정 화면에서 일부 규칙만 따로 쓸 수도 있습니다(`checkTitleAndKind`를 진행 중 상태 수정에서 재사용).
 
 ```mermaid
-flowchart LR
+flowchart TB
   in(["등록 입력"]) --> r1["1 BasicFieldsRule<br/>강의실·종류·제목"]
   r1 -- 통과 --> r2["2 TimeRangeRule<br/>30분 칸·08~24시·4시간"]
   r2 -- 통과 --> r3["3 BookingWindowRule<br/>지난 시간·14일"]
